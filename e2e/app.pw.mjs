@@ -7,6 +7,8 @@ const APP = 'http://localhost:4330';
 test('App 首頁轉到「我的紀錄」，三條線打開側邊選單（含設定）', async ({ page }) => {
 	await page.goto(`${APP}/index.html`);
 	await expect(page).toHaveURL(/\/records\/index\.html$/);
+	// 轉址後等程式載入完再點（還沒載入時點三條線不會有反應）
+	await page.waitForLoadState('load');
 	const drawer = page.locator('#app-drawer');
 	await expect(drawer).toBeHidden();
 	await page.locator('#menu-btn').click();

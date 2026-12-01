@@ -1,5 +1,17 @@
 # Version History
 
+## v0.24.0 — 2026-12-01
+
+### Changes
+- 全站改成「實驗室數據風」，淺色、深色兩套（版面相同只換顏色）：配色集中在 `src/styles/global.css` 的變數，只有一個重點色（淺色 #c4440f、深色 #ff6a2b；淺色版原本選 #e5531a，白字對比只有 3.76:1，改深一點過 WCAG AA）。卡片與表格用 1px 細框、數字等寬，NG 一律灰色。
+- 字體：標題與品牌字 Space Grotesk、數字 IBM Plex Mono、中文用系統字；移除 Fraunces、Manrope、Rock Salt（授權頁同步）。
+- 新 logo：小號寬口梅森瓶（`src/components/BrandMark.astro`），品牌字改成小寫 yogurtguide。favicon、分享預覽圖 `public/brand/og.png`、App 圖示與開啟畫面都換掉，用 `node scripts/brand-assets.mjs` 重新產生。
+- 首頁改版：Ferment with data.、成功次數／常用溫度／發酵時數、最近 16 批凝乳趨勢線、最新批次。批次實驗頁加資料摘要，OK／NG 標籤改成短字。
+- 淺色／深色：網站跟著系統；App 設定頁可選「跟隨系統／淺色／深色」（`src/lib/theme.mjs`）。App 改成畫到狀態列底下，狀態列圖示用 Capacitor 8 內建的 SystemBars 跟著換色。
+- 開啟畫面一律深底、App 圖示深底；原生資源有變，`nativeBuild` 改為 6，手機要重裝。
+- 修正：批次單筆的 field note 在手機上原本擠成兩欄、數值被切掉（手機版規則寫在基本規則前面，沒有生效）。
+- Playwright 淺色、深色各跑一次，並檢查主要文字對比 ≥ 4.5:1。
+
 ## v0.23.3 — 2026-11-27
 
 ### Changes

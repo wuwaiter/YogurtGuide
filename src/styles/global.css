@@ -1,29 +1,69 @@
 :root {
-	/* mono-color editorial：紙 + 兩色墨（Powder Blue 主 / Signal Red 輔） */
-	--paper: #fafaf7;
-	--bg: #fafaf7;
-	--bg-deep: #fafaf7;
-	--surface: #fafaf7;
-	--ink: #30343a;
-	--ink-muted: #5c636b;
-	--accent: #9eb8d3;
-	--accent-deep: #5a7fa3;
-	--accent-soft: #c9d9e9;
-	--red: #c83232;
-	--line: rgba(48, 52, 58, 0.16);
-	--rule: rgba(48, 52, 58, 0.55);
-	--hero-from: #9eb8d3;
-	--hero-to: #7fa3c4;
-	--hero-ink: #30343a;
-	--font-display: "Fraunces", "Iowan Old Style", "Palatino Linotype", serif;
-	--font-body: "Manrope", "Segoe UI", sans-serif;
+	/* 實驗室數據風（2026-12 改版）：淺色、深色兩套，版面相同只換顏色。只有一個重點色（--signal 亮橘）。
+	   App 設定頁可以選淺色／深色（寫在 <html data-theme>），沒選就跟著系統。 */
+	color-scheme: light;
+	--paper: #f6f7f8;
+	--bg: var(--paper);
+	--surface: #ffffff;
+	--ink: #16191d;
+	--ink-muted: #69717a;
+	--line: #d9dde1;
+	--soft: #eceef0;
+	--rule: #c2c8ce;
+	--grid: #e6e9ec;
+	--signal: #c4440f;
+	--on-signal: #ffffff;
+	/* 舊名稱沿用，改指到新配色 */
+	--accent: var(--rule);
+	--accent-deep: var(--ink);
+	--accent-soft: var(--soft);
+	--red: var(--signal);
+	--hero-ink: var(--ink);
+	--field-ink: var(--ink);
+	--field-paper: var(--surface);
+	/* Logo：梅森瓶裡的乳白優格與燕麥 */
+	--milk: #f1ebdd;
+	--oat: #9c7a45;
+	--font-cjk: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "Heiti TC", sans-serif;
+	--font-display: "Space Grotesk", var(--font-cjk);
+	--font-body: system-ui, -apple-system, "Segoe UI", Roboto, var(--font-cjk);
 	--font-mono: "IBM Plex Mono", "Consolas", "Segoe UI Mono", monospace;
-	--font-hand: "Rock Salt", "Segoe Print", "Bradley Hand", cursive;
-	--field-ink: #30343a;
-	--field-paper: #fafaf7;
 	--space: clamp(1rem, 2.5vw, 2rem);
 	--max: 68rem;
 	--radius: 0;
+}
+
+/* 深色：App 選了深色，或沒選且系統是深色。 */
+:root[data-theme="dark"] {
+	color-scheme: dark;
+	--paper: #101214;
+	--surface: #15181b;
+	--ink: #e9e7e2;
+	--ink-muted: #8b8f94;
+	--line: #2f3337;
+	--soft: #22262a;
+	--rule: #3d4247;
+	--grid: #1b1e21;
+	--signal: #ff6a2b;
+	--on-signal: #101214;
+	--milk: #ece6d8;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme="light"]) {
+		color-scheme: dark;
+		--paper: #101214;
+		--surface: #15181b;
+		--ink: #e9e7e2;
+		--ink-muted: #8b8f94;
+		--line: #2f3337;
+		--soft: #22262a;
+		--rule: #3d4247;
+		--grid: #1b1e21;
+		--signal: #ff6a2b;
+		--on-signal: #101214;
+		--milk: #ece6d8;
+	}
 }
 
 *,
@@ -52,20 +92,22 @@ img {
 }
 
 a {
-	color: var(--accent-deep);
+	color: var(--ink);
+	text-decoration-color: var(--rule);
 	text-decoration-thickness: 1px;
-	text-underline-offset: 0.18em;
+	text-underline-offset: 0.2em;
 }
 
 a:hover {
-	color: var(--ink);
+	color: var(--signal);
+	text-decoration-color: currentColor;
 }
 
 h1,
 h2,
 h3 {
 	font-family: var(--font-display);
-	font-weight: 550;
+	font-weight: 500;
 	line-height: 1.2;
 	letter-spacing: -0.02em;
 }
@@ -74,12 +116,19 @@ p {
 	margin: 0 0 1rem;
 }
 
+/* 狀態列、手勢列的高度：Capacitor 會給 --safe-area-inset-*（Android WebView 的 env() 可能是 0），網站上都是 0。 */
+:root {
+	--inset-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+	--inset-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+}
+
 .site-header {
 	position: sticky;
 	top: 0;
 	z-index: 20;
 	background: var(--paper);
-	border-bottom: 1px solid var(--rule);
+	border-bottom: 1px solid var(--line);
+	padding-top: var(--inset-top);
 }
 
 .site-header__inner,
@@ -97,21 +146,28 @@ p {
 	padding: 0.9rem 0;
 }
 
+/* 品牌：梅森瓶 logo（src/components/BrandMark.astro）＋小寫 yogurtguide。 */
 .brand {
 	display: inline-flex;
-	align-items: baseline;
-	gap: 0;
+	align-items: center;
+	gap: 0.5rem;
 	text-decoration: none;
 	font-family: var(--font-display);
-	font-size: 1.35rem;
-	font-weight: 600;
-	letter-spacing: -0.03em;
+	font-size: 1.2rem;
+	font-weight: 500;
+	letter-spacing: -0.02em;
 	color: var(--ink);
 	line-height: 1;
 }
 
-.brand__guide {
-	color: var(--accent-deep);
+.brand:hover {
+	color: var(--ink);
+}
+
+.brand__mark {
+	width: 1.75rem;
+	height: 1.75rem;
+	flex: none;
 }
 
 .nav {
@@ -132,15 +188,15 @@ p {
 }
 
 .nav a[aria-current="page"] {
-	box-shadow: inset 0 -2px 0 var(--red);
+	box-shadow: inset 0 -2px 0 var(--signal);
 }
 
 .section-kicker {
 	margin: 1.5rem 0 0.5rem;
-	font-family: var(--font-body);
-	font-size: 0.95rem;
-	font-weight: 600;
-	letter-spacing: 0;
+	font-family: var(--font-mono);
+	font-size: 0.82rem;
+	font-weight: 500;
+	letter-spacing: 0.02em;
 	color: var(--ink-muted);
 }
 
@@ -149,14 +205,16 @@ p {
 	font-size: 0.95rem;
 }
 
+/* 首頁 Hero：格線底（只有首頁與分享預覽圖用）、梅森瓶 logo、Ferment with data.、數據列、凝乳趨勢線。 */
 .hero {
 	position: relative;
-	color: var(--hero-ink);
-	background: var(--accent);
-	border-bottom: 1px solid var(--rule);
-	min-height: min(34vh, 18rem);
-	display: grid;
-	align-items: end;
+	color: var(--ink);
+	background-color: var(--paper);
+	background-image:
+		linear-gradient(var(--grid) 1px, transparent 1px),
+		linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+	background-size: 22px 22px;
+	border-bottom: 1px solid var(--line);
 }
 
 .hero__inner {
@@ -164,57 +222,132 @@ p {
 	z-index: 1;
 	width: min(100% - 2 * var(--space), var(--max));
 	margin: 0 auto;
-	padding: clamp(1.75rem, 6vh, 4rem) 0 clamp(1.75rem, 5vh, 3rem);
+	padding: clamp(1.75rem, 5vh, 3.5rem) 0 clamp(1.75rem, 5vh, 3rem);
 }
 
-/* 手機（含 Android App）：Hero 不撐高度，上方只留一點空間。 */
-@media (max-width: 40rem) {
-	.hero {
-		min-height: 0;
-	}
+.hero__brand {
+	display: flex;
+	align-items: center;
+	gap: 0.9rem;
+}
 
-	.hero__inner {
-		padding-top: 1.25rem;
-	}
+.hero__mark {
+	width: clamp(3.25rem, 9vw, 4.5rem);
+	height: clamp(3.25rem, 9vw, 4.5rem);
+	flex: none;
 }
 
 .hero__wordmark {
-	font-family: var(--font-hand);
-	font-size: clamp(3.4rem, 11vw, 5.8rem);
-	font-weight: 400;
-	letter-spacing: 0.02em;
-	line-height: 1.2;
 	margin: 0;
-	color: var(--hero-ink);
-	animation: rise 0.8s ease both;
+	font-family: var(--font-display);
+	font-size: clamp(1.9rem, 6vw, 2.6rem);
+	font-weight: 500;
+	letter-spacing: -0.03em;
+	line-height: 1;
 }
 
 .hero__sub {
+	margin: 0.4rem 0 0;
 	font-family: var(--font-mono);
-	font-size: 0.92rem;
-	font-weight: 400;
-	letter-spacing: 0.1em;
-	text-transform: none;
-	line-height: 1.45;
-	margin: 0.15rem 0 0;
-	color: rgba(48, 52, 58, 0.82);
-	animation: rise 0.8s ease 0.06s both;
+	font-size: 0.82rem;
+	color: var(--ink-muted);
 }
 
-.hero__wordmark + .hero__sub {
-	margin-top: 1.15em;
+.hero__title {
+	margin: clamp(1.5rem, 4vw, 2.25rem) 0 0;
+	font-size: clamp(2.2rem, 8vw, 3.6rem);
+	line-height: 1.05;
+	letter-spacing: -0.03em;
+}
+
+.hero__dot {
+	color: var(--signal);
 }
 
 .hero__lead {
 	max-width: 42rem;
-	color: rgba(48, 52, 58, 0.86);
-	margin: 1.1rem 0 0;
-	animation: rise 0.8s ease 0.12s both;
+	color: var(--ink-muted);
+	margin: 0.9rem 0 0;
+}
+
+.stat-strip {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	max-width: 30rem;
+	margin: 1.5rem 0 0;
+	background: var(--surface);
+	border: 1px solid var(--line);
+	font-family: var(--font-mono);
+}
+
+.stat-strip > div {
+	padding: 0.6rem 0.75rem;
+	border-right: 1px solid var(--line);
+}
+
+.stat-strip > div:last-child {
+	border-right: 0;
+}
+
+.stat-strip dt {
+	font-size: 0.75rem;
+	color: var(--ink-muted);
+}
+
+.stat-strip dd {
+	margin: 0.15rem 0 0;
+	font-size: 1.25rem;
+	font-weight: 500;
+}
+
+.stat-strip dd span {
+	font-size: 0.8rem;
+	color: var(--ink-muted);
+}
+
+.trend {
+	max-width: 30rem;
+	margin: 0.75rem 0 0;
+}
+
+.trend svg {
+	display: block;
+	width: 100%;
+	height: auto;
+	background: var(--surface);
+	border: 1px solid var(--line);
+}
+
+.trend__base {
+	stroke: var(--soft);
+	stroke-width: 1;
+	vector-effect: non-scaling-stroke;
+}
+
+.trend__line {
+	fill: none;
+	stroke: var(--signal);
+	stroke-width: 2;
+	vector-effect: non-scaling-stroke;
+}
+
+.trend__dot {
+	fill: var(--signal);
+}
+
+.trend__dot.is-ng {
+	fill: var(--ink-muted);
+}
+
+.trend figcaption {
+	margin-top: 0.35rem;
+	font-family: var(--font-mono);
+	font-size: 0.75rem;
+	color: var(--ink-muted);
 }
 
 .hero__social {
-	margin: 1.15rem 0 0;
-	animation: rise 0.8s ease 0.18s both;
+	margin: 1.25rem 0 0;
 }
 
 .social-icons {
@@ -233,17 +366,17 @@ p {
 	justify-content: center;
 	width: 2.3rem;
 	height: 2.3rem;
-	border: 1px solid var(--ink);
+	border: 1px solid var(--line);
 	border-radius: 0;
-	background: transparent;
+	background: var(--surface);
 	color: var(--ink);
 	text-decoration: none;
 	transition: background 0.2s ease, color 0.2s ease;
 }
 
 .social-icon:hover {
-	background: var(--ink);
-	color: var(--paper);
+	border-color: var(--signal);
+	color: var(--signal);
 }
 
 .social-icon svg {
@@ -259,13 +392,13 @@ p {
 	height: 4.5rem;
 	border-radius: 0;
 	overflow: hidden;
-	background: var(--paper);
-	border: 1px solid var(--rule);
+	background: #ffffff;
+	border: 1px solid var(--line);
 	transition: border-color 0.2s ease;
 }
 
 .social-qr:hover {
-	border-color: var(--red);
+	border-color: var(--signal);
 }
 
 .social-qr img {
@@ -286,9 +419,8 @@ main > .section:first-child {
 
 main > .section:first-child > .wrap > .page-title:first-child {
 	margin-bottom: 1.75rem;
-	padding: 0 0 0.9rem 1rem;
-	border-left: 6px solid var(--accent);
-	border-bottom: 1px solid var(--rule);
+	padding: 0 0 0.9rem;
+	border-bottom: 1px solid var(--line);
 	color: var(--ink);
 }
 
@@ -336,7 +468,7 @@ main > .section:first-child > .wrap > .page-title:first-child .en-sub {
 .result-badge {
 	display: inline-block;
 	padding: 0.05rem 0.45rem;
-	border: 1px solid currentColor;
+	border: 1px solid var(--signal);
 	font-family: var(--font-mono);
 	font-size: 0.75rem;
 	font-weight: 500;
@@ -346,11 +478,14 @@ main > .section:first-child > .wrap > .page-title:first-child .en-sub {
 }
 
 .result-badge.is-ok {
-	color: var(--accent-deep);
+	background: var(--signal);
+	color: var(--on-signal);
 }
 
+/* NG 只有外框、灰色，不搶眼。 */
 .result-badge.is-ng {
-	color: var(--red);
+	border-color: var(--ink-muted);
+	color: var(--ink-muted);
 }
 
 .list-item {
@@ -365,19 +500,38 @@ main > .section:first-child > .wrap > .page-title:first-child .en-sub {
 
 .list-item:hover {
 	padding-left: 0.55rem;
-	border-left-color: var(--red);
+	border-left-color: var(--signal);
 }
 
-/* 最新批次：紅色第二墨作「現行」標記 */
+/* 最新批次：重點色作「現行」標記 */
 .list-item--current {
 	padding-left: 0.55rem;
-	border-left-color: var(--red);
+	border-left-color: var(--signal);
 }
 
 .list-item h3 {
 	margin: 0 0 0.35rem;
-	font-size: 1.25rem;
+	font-size: 1.15rem;
 	color: var(--ink);
+}
+
+/* 批次列表：日期用等寬字；NG 整列變灰。 */
+.batch-row h3 {
+	font-family: var(--font-mono);
+	font-size: 1rem;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 0.75rem;
+}
+
+.batch-row.is-ng h3 {
+	color: var(--ink-muted);
+}
+
+.batch-row .batch-row__scores {
+	font-family: var(--font-mono);
+	font-size: 0.82rem;
 }
 
 .list-item p,
@@ -387,11 +541,23 @@ main > .section:first-child > .wrap > .page-title:first-child .en-sub {
 	font-size: 0.95rem;
 }
 
+/* 資料表：卡片底色＋細框，數字等寬對齊（實驗室數據風）。 */
 .meta-table {
 	width: 100%;
 	border-collapse: collapse;
 	margin: 1.25rem 0 1.75rem;
 	font-size: 0.95rem;
+	background: var(--surface);
+	border: 1px solid var(--line);
+	font-variant-numeric: tabular-nums;
+}
+
+/* 一行等寬的資料摘要，例如「// 31 batches · 27 OK · 4 NG」。 */
+.data-line {
+	margin: 0 0 1rem;
+	font-family: var(--font-mono);
+	font-size: 0.82rem;
+	color: var(--ink-muted);
 }
 
 .table-scroll {
@@ -444,11 +610,15 @@ main > .section:first-child > .wrap > .page-title:first-child .en-sub {
 
 	.stack-table tr {
 		padding: 0.6rem 0;
-		border-bottom: 1px solid var(--line);
+		border-bottom: 1px solid var(--soft);
+	}
+
+	.stack-table tr:last-child {
+		border-bottom: 0;
 	}
 
 	.meta-table.stack-table td {
-		padding: 0.25rem 0;
+		padding: 0.25rem 0.75rem;
 		border-bottom: 0;
 	}
 
@@ -457,14 +627,15 @@ main > .section:first-child > .wrap > .page-title:first-child .en-sub {
 	}
 
 	.stack-table td:first-child {
-		font-weight: 600;
+		font-weight: 500;
 	}
 
 	.stack-table td[data-label]::before {
 		content: attr(data-label);
 		display: block;
 		color: var(--ink-muted);
-		font-size: 0.8rem;
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
 		font-weight: 400;
 		line-height: 1.4;
 	}
@@ -473,15 +644,15 @@ main > .section:first-child > .wrap > .page-title:first-child .en-sub {
 .meta-table th,
 .meta-table td {
 	text-align: left;
-	padding: 0.65rem 0.75rem 0.65rem 0;
-	border-bottom: 1px solid var(--line);
+	padding: 0.6rem 0.75rem;
+	border-bottom: 1px solid var(--soft);
 	vertical-align: top;
 }
 
 .meta-table th {
 	width: 10rem;
 	color: var(--ink-muted);
-	font-weight: 560;
+	font-weight: 500;
 }
 
 .classify-list {
@@ -510,7 +681,7 @@ main > .section:first-child > .wrap > .page-title:first-child .en-sub {
 .classify-list__label {
 	width: var(--classify-label-w);
 	color: var(--ink-muted);
-	font-weight: 560;
+	font-weight: 500;
 	font-size: 0.95rem;
 }
 
@@ -562,7 +733,7 @@ main > .section:first-child > .wrap > .page-title:first-child .en-sub {
 .record-block {
 	margin: 0 0 2rem;
 	padding: 1rem 0 0.25rem;
-	border-top: 2px solid var(--accent);
+	border-top: 1px solid var(--rule);
 	background: none;
 }
 
@@ -573,7 +744,7 @@ main > .section:first-child > .wrap > .page-title:first-child .en-sub {
 .pairing-group__title {
 	margin: 1.5rem 0 0.35rem;
 	font-size: 1.45rem;
-	font-weight: 650;
+	font-weight: 500;
 	color: var(--ink);
 }
 
@@ -584,7 +755,7 @@ main > .section:first-child > .wrap > .page-title:first-child .en-sub {
 .pairing-item__title {
 	margin: 0 0 0.35rem;
 	font-size: 1.12rem;
-	font-weight: 600;
+	font-weight: 500;
 	color: var(--ink);
 }
 
@@ -606,7 +777,7 @@ main > .section:first-child > .wrap > .page-title:first-child .en-sub {
 .record-chips li {
 	padding: 0.3rem 0 0;
 	border: 0;
-	border-top: 2px solid var(--accent);
+	border-top: 1px solid var(--rule);
 	border-radius: 0;
 	background: none;
 	font-family: var(--font-mono);
@@ -639,8 +810,11 @@ main > .section:first-child > .wrap > .page-title:first-child .en-sub {
 }
 
 .meta-table thead th {
-	color: var(--ink);
-	font-weight: 600;
+	color: var(--ink-muted);
+	font-family: var(--font-mono);
+	font-size: 0.78rem;
+	font-weight: 500;
+	letter-spacing: 0.02em;
 	border-bottom: 1px solid var(--line);
 }
 
@@ -648,8 +822,8 @@ main > .section:first-child > .wrap > .page-title:first-child .en-sub {
 	display: block;
 	margin-top: 0.25rem;
 	font-family: var(--font-body);
-	font-size: 0.95rem;
-	font-weight: 500;
+	font-size: 0.92rem;
+	font-weight: 400;
 	color: var(--ink-muted);
 	letter-spacing: 0;
 }
@@ -670,11 +844,11 @@ main > .section:first-child > .wrap > .page-title:first-child .en-sub {
 .market-card__title {
 	margin: 0 0 0.65rem;
 	font-size: 1.15rem;
-	font-weight: 600;
+	font-weight: 500;
 }
 
 .market-card__star {
-	color: var(--red);
+	color: var(--signal);
 	margin-right: 0.2rem;
 }
 
@@ -694,7 +868,7 @@ main > .section:first-child > .wrap > .page-title:first-child .en-sub {
 .powder-jump a {
 	color: var(--ink);
 	text-decoration: none;
-	border-top: 2px solid var(--accent);
+	border-top: 1px solid var(--rule);
 	padding-top: 0.2rem;
 }
 
@@ -729,6 +903,7 @@ main > .section:first-child > .wrap > .page-title:first-child .en-sub {
 .powder-shot {
 	margin: 0;
 	border: 1px solid var(--line);
+	background: var(--surface);
 	padding: 0.55rem;
 	min-height: 8rem;
 }
@@ -771,15 +946,16 @@ main > .section:first-child > .wrap > .page-title:first-child .en-sub {
 	width: 100%;
 	height: 11rem;
 	object-fit: contain;
-	background: var(--paper);
-	border-radius: 6px;
+	background: var(--surface);
+	border-radius: 0;
 }
 
 .pack-viewport--many .pack-slide img {
 	height: auto;
 	aspect-ratio: 3 / 4;
 	object-fit: cover;
-	box-shadow: 0 4px 12px rgb(0 0 0 / 0.12);
+	outline: 1px solid var(--line);
+	outline-offset: -1px;
 }
 
 .pack-bar {
@@ -807,7 +983,7 @@ main > .section:first-child > .wrap > .page-title:first-child .en-sub {
 	height: 1.9rem;
 	border: 1px solid var(--line);
 	border-radius: 50%;
-	background: var(--paper);
+	background: var(--surface);
 	color: var(--ink);
 	font-size: 1.1rem;
 	line-height: 1;
@@ -825,7 +1001,7 @@ main > .section:first-child > .wrap > .page-title:first-child .en-sub {
 	width: 100%;
 	height: 11rem;
 	object-fit: contain;
-	background: var(--paper);
+	background: var(--surface);
 }
 
 .powder-shot figcaption {
@@ -870,8 +1046,8 @@ main > .section:first-child > .wrap > .page-title:first-child .en-sub {
 }
 
 .site-footer {
-	border-top: 1px solid var(--rule);
-	padding: 2rem 0 3rem;
+	border-top: 1px solid var(--line);
+	padding: 2rem 0 calc(3rem + var(--inset-bottom));
 	color: var(--ink-muted);
 	font-size: 0.92rem;
 	background: var(--paper);
@@ -885,7 +1061,7 @@ main > .section:first-child > .wrap > .page-title:first-child .en-sub {
 
 .section__head h2 {
 	padding-bottom: 0.35rem;
-	border-bottom: 2px solid var(--accent);
+	border-bottom: 1px solid var(--rule);
 }
 
 .site-footer__inner {
@@ -945,21 +1121,6 @@ main > .section:first-child > .wrap > .page-title:first-child .en-sub {
 		--classify-label-w: 8.5rem;
 	}
 
-	.field-note {
-		grid-template-columns: 1fr;
-		min-height: 0;
-	}
-
-	.field-note__media {
-		min-height: 14rem;
-		border-left: none;
-		border-top: 1px solid var(--line);
-		order: -1;
-	}
-
-	.field-note__edge {
-		display: none;
-	}
 }
 
 /* —— Batch field note —— */
@@ -973,7 +1134,7 @@ main > .section:first-child > .wrap > .page-title:first-child .en-sub {
 	gap: 0;
 	min-height: min(72vh, 36rem);
 	background: var(--field-paper);
-	border: 1px solid var(--rule);
+	border: 1px solid var(--line);
 	color: var(--field-ink);
 	overflow: hidden;
 }
@@ -1000,7 +1161,7 @@ main > .section:first-child > .wrap > .page-title:first-child .en-sub {
 	font-size: 0.78rem;
 	letter-spacing: 0.12em;
 	white-space: nowrap;
-	color: var(--accent-deep);
+	color: var(--ink-muted);
 	pointer-events: none;
 	writing-mode: vertical-rl;
 	transform: rotate(180deg);
@@ -1022,7 +1183,7 @@ main > .section:first-child > .wrap > .page-title:first-child .en-sub {
 	padding-left: 1.1rem;
 	font-family: var(--font-display);
 	font-size: clamp(1.15rem, 2.4vw, 1.45rem);
-	font-weight: 550;
+	font-weight: 500;
 }
 
 .field-note__facts {
@@ -1068,7 +1229,7 @@ main > .section:first-child > .wrap > .page-title:first-child .en-sub {
 	font-size: 0.78rem;
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
-	color: var(--red);
+	color: var(--signal);
 }
 
 .field-note__memo p:last-child {
@@ -1116,4 +1277,23 @@ main > .section:first-child > .wrap > .page-title:first-child .en-sub {
 	font-size: 0.78rem;
 	line-height: 1.5;
 	color: var(--ink-muted);
+}
+
+/* 批次單筆的 field note 在手機上改成一欄、圖片在上面。要放在 .field-note 的基本規則之後才蓋得過去。 */
+@media (max-width: 640px) {
+	.field-note {
+		grid-template-columns: 1fr;
+		min-height: 0;
+	}
+
+	.field-note__media {
+		min-height: 14rem;
+		border-left: none;
+		border-top: 1px solid var(--line);
+		order: -1;
+	}
+
+	.field-note__edge {
+		display: none;
+	}
 }

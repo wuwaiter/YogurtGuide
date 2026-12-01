@@ -16,7 +16,9 @@
     </style>
 
 
+    <!-- 開啟畫面一律深底（2026-12 改版）。Android 12 以上由系統畫：深底＋App 圖示；更舊的版本用 drawable/splash.png。 -->
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:background">@drawable/splash</item>
+        <item name="windowSplashScreenBackground">#101214</item>
     </style>
 </resources>

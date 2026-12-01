@@ -140,7 +140,7 @@ function splitOverall(text: string): string[] {
 		<li class="classify-list__row">
 			<span class="classify-list__label">結果</span>
 			<span class="classify-list__body">
-				<span class={`result-badge ${d.result === 'NG' ? 'is-ng' : 'is-ok'}`}>{d.result === 'NG' ? '失敗 NG' : '成功 OK'}</span>
+				<span class={`result-badge ${d.result === 'NG' ? 'is-ng' : 'is-ok'}`} title={d.result === 'NG' ? '失敗' : '成功'}>{d.result === 'NG' ? 'NG' : 'OK'}</span>
 			</span>
 		</li>
 		<li class="classify-list__row">

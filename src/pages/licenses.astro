@@ -54,24 +54,16 @@ const packages = [
 	},
 ];
 
-// 放在 public/fonts/ 自架的英文字體。授權全文和字體檔放在一起（OFL.txt、LICENSE-Apache-2.0.txt）。
+// 放在 public/fonts/ 自架的英文字體。授權全文和字體檔放在一起（OFL.txt）。
 const base = import.meta.env.BASE_URL;
 const fonts = [
 	{
-		name: 'Fraunces',
-		use: '標題',
-		copyright: 'Copyright 2018 The Fraunces Project Authors',
+		name: 'Space Grotesk',
+		use: '標題、品牌字',
+		copyright: 'Copyright 2020 The Space Grotesk Project Authors',
 		license: 'SIL Open Font License 1.1',
 		licenseFile: 'fonts/OFL.txt',
-		url: 'https://github.com/undercasetype/Fraunces',
-	},
-	{
-		name: 'Manrope',
-		use: '內文',
-		copyright: 'Copyright 2018 The Manrope Project Authors',
-		license: 'SIL Open Font License 1.1',
-		licenseFile: 'fonts/OFL.txt',
-		url: 'https://github.com/googlefonts/manrope',
+		url: 'https://github.com/floriankarsten/space-grotesk',
 	},
 	{
 		name: 'IBM Plex Mono',
@@ -80,14 +72,6 @@ const fonts = [
 		license: 'SIL Open Font License 1.1',
 		licenseFile: 'fonts/OFL.txt',
 		url: 'https://github.com/IBM/plex',
-	},
-	{
-		name: 'Rock Salt',
-		use: '手寫風格的備註',
-		copyright: 'Font Diner',
-		license: 'Apache License 2.0',
-		licenseFile: 'fonts/LICENSE-Apache-2.0.txt',
-		url: 'https://fonts.google.com/specimen/Rock+Salt',
 	},
 ];
 

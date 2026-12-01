@@ -5,8 +5,21 @@
 
 <script>
 	import { App } from '@capacitor/app';
-	import { Capacitor } from '@capacitor/core';
+	import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core';
 	import { handleBack, pushBack } from '../lib/back-stack.mjs';
+	import { effectiveTheme, readTheme } from '../lib/theme.mjs';
+
+	// 狀態列的時間、電池圖示跟著淺色／深色換色（Capacitor 8 內建 SystemBars，不用另外裝外掛）。
+	if (Capacitor.isNativePlatform()) {
+		const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+		const syncBars = () => {
+			const dark = effectiveTheme(readTheme(), systemDark.matches) === 'dark';
+			SystemBars.setStyle({ style: dark ? SystemBarsStyle.Dark : SystemBarsStyle.Light }).catch(() => {});
+		};
+		syncBars();
+		systemDark.addEventListener('change', syncBars);
+		window.addEventListener('yogurtguide:theme-changed', syncBars);
+	}
 
 	if (Capacitor.isNativePlatform()) {
 		// 接手返回鍵後，系統預設的「回上一頁／離開」要自己做。
@@ -78,7 +91,7 @@
 	.drawer__backdrop {
 		position: absolute;
 		inset: 0;
-		background: color-mix(in srgb, var(--ink) 40%, transparent);
+		background: rgb(0 0 0 / 0.5);
 	}
 	.drawer__panel {
 		position: absolute;
@@ -89,16 +102,19 @@
 		overflow-y: auto;
 		display: flex;
 		flex-direction: column;
-		padding: calc(1rem + env(safe-area-inset-top)) 0 calc(1rem + env(safe-area-inset-bottom));
+		padding: calc(1rem + var(--inset-top)) 0 calc(1rem + var(--inset-bottom));
 		background: var(--paper);
 		border-right: 1px solid var(--rule);
 	}
 	.drawer__brand {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
 		margin: 0 1.25rem 0.75rem;
 		font-family: var(--font-display);
-		font-size: 1.35rem;
-		font-weight: 600;
-		letter-spacing: -0.03em;
+		font-size: 1.2rem;
+		font-weight: 500;
+		letter-spacing: -0.02em;
 	}
 	.drawer__link {
 		display: block;
@@ -108,8 +124,8 @@
 		font-size: 1rem;
 	}
 	.drawer__link[aria-current='page'] {
-		box-shadow: inset 3px 0 0 var(--red);
-		font-weight: 600;
+		box-shadow: inset 3px 0 0 var(--signal);
+		font-weight: 500;
 	}
 	.drawer__rule {
 		margin: 0.5rem 1.25rem;

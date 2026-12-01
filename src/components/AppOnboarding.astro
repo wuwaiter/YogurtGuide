@@ -126,16 +126,16 @@ import { ONBOARDING_PAGES } from '../lib/onboarding.mjs';
 		display: grid;
 		place-items: center;
 		padding: 1rem;
-		background: color-mix(in srgb, var(--ink) 45%, transparent);
+		background: rgb(0 0 0 / 0.55);
 	}
 	.ob[hidden] {
 		display: none;
 	}
 	.ob__panel {
 		width: min(100%, 26rem);
-		background: var(--paper);
+		background: var(--surface);
 		color: var(--ink);
-		border: 1px solid var(--ink);
+		border: 1px solid var(--line);
 		padding: 1.25rem 1.25rem 1rem;
 		max-height: calc(100vh - 2rem);
 		overflow: auto;
@@ -165,8 +165,8 @@ import { ONBOARDING_PAGES } from '../lib/onboarding.mjs';
 		margin-top: 1.25rem;
 	}
 	.ob__btn {
-		border: 1px solid var(--ink);
-		background: transparent;
+		border: 1px solid var(--rule);
+		background: var(--surface);
 		color: var(--ink);
 		padding: 0.55rem 0.9rem;
 		font: inherit;
@@ -176,8 +176,9 @@ import { ONBOARDING_PAGES } from '../lib/onboarding.mjs';
 		display: none;
 	}
 	.ob__btn--primary {
-		background: var(--ink);
-		color: var(--paper);
+		background: var(--signal);
+		border-color: var(--signal);
+		color: var(--on-signal);
 	}
 	.ob__link {
 		border: 0;

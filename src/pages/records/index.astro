@@ -165,7 +165,7 @@ const siteJson = JSON.stringify(await batchesDocument()).replace(/</g, '\\u003c'
 		const left = minutesLeft(r);
 		const status =
 			left != null ? `<span class="rec-left${left < 0 ? ' is-over' : ''}">${fmtLeft(left)}</span>` : PHASES[r.phase as keyof typeof PHASES];
-		return `<li class="rec-card${r.hidden ? ' is-hidden' : ''}">
+		return `<li class="rec-card${r.hidden ? ' is-hidden' : ''}${r.phase === 'fermenting' ? ' is-fermenting' : ''}">
 			<a class="rec-card__main" href="#r/${esc(r.id)}">
 				<strong>${esc(lineName(r))}</strong>
 				<span class="meta">${esc(KINDS[r.kind as keyof typeof KINDS].label)} · ${status}${r.hidden ? ' · 已隱藏' : ''}</span>
@@ -542,51 +542,53 @@ const siteJson = JSON.stringify(await batchesDocument()).replace(/</g, '\\u003c'
 
 <style is:global>
 	.rec { max-width: 40rem; }
-	.rec-banner { border: 1px solid var(--red); padding: 0.6rem 0.8rem; color: var(--ink); }
+	.rec-banner { border: 1px solid var(--signal); background: var(--surface); padding: 0.6rem 0.8rem; color: var(--ink); }
 	.rec-h2, .rec-title { font-size: 1.2rem; margin: 1.5rem 0 0.6rem; }
 	.rec-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
-	.rec-card { display: flex; gap: 0.75rem; align-items: center; border: 1px solid var(--line); padding: 0.7rem 0.8rem; }
+	.rec-card { display: flex; gap: 0.75rem; align-items: center; border: 1px solid var(--line); background: var(--surface); padding: 0.7rem 0.8rem; }
+	/* 發酵中：重點色外框 */
+	.rec-card.is-fermenting { border-color: var(--signal); }
 	.rec-card.is-hidden { opacity: 0.6; }
 	.rec-card__main { flex: 1; min-width: 0; display: grid; gap: 0.2rem; color: var(--ink); text-decoration: none; }
 	.rec-card__main strong { overflow-wrap: anywhere; }
-	.rec-left { color: var(--accent-deep); font-weight: 600; }
-	.rec-left.is-over { color: var(--red); }
+	.rec-left { font-family: var(--font-mono); color: var(--ink); font-weight: 500; }
+	.rec-left.is-over { color: var(--signal); }
 	.rec-btn {
-		display: inline-block; border: 1px solid var(--ink); background: transparent; color: var(--ink);
+		display: inline-block; border: 1px solid var(--rule); background: var(--surface); color: var(--ink);
 		padding: 0.55rem 0.9rem; font: inherit; font-size: 0.95rem; text-decoration: none; cursor: pointer;
 		min-height: 2.75rem; white-space: nowrap;
 	}
-	.rec-btn--primary { background: var(--ink); color: var(--paper); }
-	.rec-btn:focus-visible, .rec-kind:focus-within { outline: 2px solid var(--accent-deep); outline-offset: 2px; }
+	.rec-btn--primary { background: var(--signal); border-color: var(--signal); color: var(--on-signal); font-weight: 500; }
+	.rec-btn:focus-visible, .rec-kind:focus-within { outline: 2px solid var(--signal); outline-offset: 2px; }
 	.rec-form { display: grid; gap: 1rem; margin-top: 1rem; }
-	.rec-form fieldset { border: 1px solid var(--line); padding: 0.8rem; margin: 0; display: grid; gap: 0.8rem; min-width: 0; }
-	.rec-form legend { font-weight: 600; padding: 0 0.3rem; }
+	.rec-form fieldset { border: 1px solid var(--line); background: var(--surface); padding: 0.8rem; margin: 0; display: grid; gap: 0.8rem; min-width: 0; }
+	.rec-form legend { font-weight: 500; padding: 0 0.3rem; }
 	.rec-field { display: grid; gap: 0.3rem; font-size: 0.95rem; }
 	.rec-field[hidden] { display: none; }
 	.rec-field input:not([type=range]):not([type=checkbox]):not([type=radio]), .rec-field select, .rec-field textarea {
-		font: inherit; padding: 0.5rem; border: 1px solid var(--rule); background: #fff; color: var(--ink); width: 100%; min-height: 2.75rem;
+		font: inherit; padding: 0.5rem; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); width: 100%; min-height: 2.75rem;
 	}
 	.rec-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.8rem; }
 	.rec-kinds { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
-	.rec-kind { display: grid; gap: 0.2rem; border: 1px solid var(--line); padding: 0.7rem; cursor: pointer; }
-	.rec-kind.is-on { border-color: var(--ink); box-shadow: inset 3px 0 0 var(--red); }
+	.rec-kind { display: grid; gap: 0.2rem; border: 1px solid var(--line); background: var(--surface); padding: 0.7rem; cursor: pointer; }
+	.rec-kind.is-on { border-color: var(--signal); box-shadow: inset 3px 0 0 var(--signal); }
 	.rec-kind input { position: absolute; opacity: 0; pointer-events: none; }
 	.rec-check { display: flex; gap: 0.5rem; align-items: center; min-height: 2.5rem; }
-	.rec-score input[type=range] { width: 100%; accent-color: var(--accent-deep); }
+	.rec-score input[type=range] { width: 100%; accent-color: var(--signal); }
 	.rec-score input[data-empty='1'] { opacity: 0.45; }
-	.rec-score output { font-weight: 600; }
-	.rec-phase { border: 1px solid var(--line); padding: 0.8rem; display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+	.rec-score output { font-family: var(--font-mono); font-weight: 500; }
+	.rec-phase { border: 1px solid var(--line); background: var(--surface); padding: 0.8rem; display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
 	.rec-phase p { flex-basis: 100%; margin: 0; }
 	.rec-more summary { cursor: pointer; min-height: 2.5rem; display: flex; align-items: center; }
 	.rec-more[open] { display: grid; gap: 0.8rem; }
-	.rec-advice { border: 1px solid var(--accent-deep); border-left-width: 4px; padding: 0.8rem; display: grid; gap: 0.5rem; margin-top: 1rem; }
+	.rec-advice { border: 1px solid var(--line); border-left: 3px solid var(--signal); background: var(--surface); padding: 0.8rem; display: grid; gap: 0.5rem; margin-top: 1rem; }
 	.rec-advice p { margin: 0; }
 	.rec-advice .rec-btn { justify-self: start; }
 	.rec-advice__head strong { font-size: 1.1rem; }
 	.rec-advice__list, .rec-advice__tips { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.3rem; font-size: 0.92rem; }
 	.rec-advice__list { color: var(--ink-muted); }
-	.rec-advice__tips .is-warn { color: var(--red); }
-	.rec-error { color: var(--red); margin: 0; }
+	.rec-advice__tips .is-warn { color: var(--signal); }
+	.rec-error { color: var(--signal); margin: 0; }
 	.rec-error:empty { display: none; }
 	.rec-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin: 0; }
 </style>

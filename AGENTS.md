@@ -24,6 +24,12 @@ Cloudflare 建置設了 `WORKERS_CI=1` 時，`base` 是 `/`。
 
 不要把 Cloudflare API token 放進 GitHub secrets。
 
+## 視覺
+
+風格是「實驗室數據風」，淺色、深色兩套。顏色只用 `src/styles/global.css` 的變數（`--paper`、`--surface`、`--ink`、`--ink-muted`、`--line`、`--rule`、`--signal`…），不要在元件裡寫死顏色；深色值寫在同一個檔案。重點色只有 `--signal`（OK 標籤、主要按鈕、進度、發酵中），NG 用灰色。字體：標題 Space Grotesk、數字 IBM Plex Mono（`--font-mono`）、中文用系統字，不加中文網頁字型。文字對比要 ≥ 4.5:1（Playwright 會檢查）。
+Logo 是梅森瓶（`src/components/BrandMark.astro`）。改 logo 後跑 `node scripts/brand-assets.mjs` 重新產生 favicon、分享預覽圖、App 圖示、開啟畫面；App 圖示與開啟畫面是原生資源，要把 `nativeBuild` 加 1。
+App 的淺色／深色選擇在 `src/lib/theme.mjs`（存 localStorage，套在 `<html data-theme>`）。
+
 ## 內容 
 
 頁面讀 `src/content/**/*.md`。改這些檔之後執行 `npm run build`。
