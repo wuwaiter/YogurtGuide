@@ -23,6 +23,7 @@ const hourRange = (r: { min: number; max: number } | null) =>
 	<section class="section">
 		<div class="wrap">
 			<h1 class="page-title">批次實驗<span class="en-sub">Batch Logs</span></h1>
+			<p class="data-line">// {metrics.length} batches · {metrics.length - failedIds.size} OK · {failedIds.size} NG</p>
 			<p class="page-lead">
 				站主每次在家做優格的實際紀錄，共 {metrics.length} 筆。上半部是整理後的數字，下半部是每一次的完整紀錄。
 			</p>
@@ -125,11 +126,11 @@ const hourRange = (r: { min: number; max: number } | null) =>
 					{
 						batches.map(({ id, data }) => (
 							<li>
-								<a class="list-item" href={`${base}batches/${id}/`}>
+								<a class:list={['list-item', 'batch-row', { 'is-ng': failedIds.has(id) }]} href={`${base}batches/${id}/`}>
 									<h3>
 										{formatBatchDate(data.date)}{' '}
-										<span class={`result-badge ${failedIds.has(id) ? 'is-ng' : 'is-ok'}`}>
-											{failedIds.has(id) ? '失敗 NG' : '成功 OK'}
+										<span class={`result-badge ${failedIds.has(id) ? 'is-ng' : 'is-ok'}`} title={failedIds.has(id) ? '失敗' : '成功'}>
+											{failedIds.has(id) ? 'NG' : 'OK'}
 										</span>
 									</h3>
 									<p class="meta">{formatBatchCultureLabel(data)}</p>

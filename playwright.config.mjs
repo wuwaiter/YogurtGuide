@@ -9,6 +9,11 @@ export default defineConfig({
 	retries: process.env.CI ? 1 : 0,
 	reporter: process.env.CI ? [['list'], ['github']] : 'list',
 	use: { ...devices['Pixel 7'], browserName: 'chromium' },
+	// 淺色、深色各跑一次（跟著系統的 prefers-color-scheme）。
+	projects: [
+		{ name: 'light', use: { colorScheme: 'light' } },
+		{ name: 'dark', use: { colorScheme: 'dark' } },
+	],
 	webServer: [
 		{ command: 'npx astro preview --port 4321', url: 'http://localhost:4321/YogurtGuide/', reuseExistingServer: !process.env.CI },
 		{ command: 'node scripts/serve-static.mjs dist-app 4330', url: 'http://localhost:4330/index.html', reuseExistingServer: !process.env.CI },

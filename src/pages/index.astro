@@ -1,15 +1,45 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SocialIcons from '../components/SocialIcons.astro';
+import BrandMark from '../components/BrandMark.astro';
 import { getCollection } from 'astro:content';
 import { formatBatchCultureLabel, formatBatchDate } from '../lib/batch-display';
+import { batchMetrics, formatHours } from '../lib/batch-insights.mjs';
 
-const batches = (await getCollection('batches', ({ data }) => !data.draft))
-	.sort((a, b) => b.data.date.localeCompare(a.data.date) || b.id.localeCompare(a.id))
-	.slice(0, 1);
+const all = (await getCollection('batches', ({ data }) => !data.draft)).sort(
+	(a, b) => b.data.date.localeCompare(a.data.date) || b.id.localeCompare(a.id),
+);
+const batches = all.slice(0, 1);
 const base = import.meta.env.BASE_URL;
 // App 的首頁是「我的紀錄」：App 版的 index.html 只做轉址，不載入版面（避免 Live Update 檢查在轉址途中被中斷）。
 const forApp = process.env.CAP_BUILD === '1';
+
+// 首頁的數據列：成功次數、成功批次最常用的溫度、成功批次發酵時數的中位數。
+const metrics = all.map(({ id, data }) => batchMetrics(id, data));
+const ok = metrics.filter((m) => !m.failed);
+const mode = (values: number[]) => {
+	const counts = new Map<number, number>();
+	for (const v of values) counts.set(v, (counts.get(v) ?? 0) + 1);
+	return [...counts.entries()].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0]?.[0] ?? null;
+};
+const median = (values: number[]) => {
+	const sorted = [...values].sort((a, b) => a - b);
+	return sorted.length ? sorted[Math.floor(sorted.length / 2)] : null;
+};
+const usualTemp = mode(ok.map((m) => m.incubationTempC).filter((v): v is number => v != null));
+const usualHours = median(ok.map((m) => m.incubationHours).filter((v): v is number => v != null));
+
+// 趨勢線：最近 16 批的凝乳分數（舊 → 新），NG 用灰點。
+const trend = metrics
+	.filter((m) => m.set != null)
+	.slice(0, 16)
+	.reverse();
+const W = 320;
+const H = 72;
+const x = (i: number) => (trend.length < 2 ? W / 2 : 8 + (i * (W - 16)) / (trend.length - 1));
+const y = (v: number) => H - 8 - (v / 10) * (H - 16);
+const linePoints = trend.map((m, i) => `${x(i).toFixed(1)},${y(m.set as number).toFixed(1)}`).join(' ');
+const latest = metrics[0];
 ---
 
 {
@@ -29,29 +59,60 @@ const forApp = process.env.CAP_BUILD === '1';
 <BaseLayout>
 	<section class="hero">
 		<div class="hero__inner">
-			<p class="hero__wordmark" aria-hidden="true">Yogurt</p>
-			<h1 class="hero__sub">優格製程筆記</h1>
-			<p class="hero__sub">yogurt process notes</p>
+			<div class="hero__brand">
+				<BrandMark class="hero__mark" />
+				<div>
+					<p class="hero__wordmark">yogurtguide</p>
+					<p class="hero__sub">優格製程筆記 · yogurt process notes</p>
+				</div>
+			</div>
+			<h1 class="hero__title">Ferment with data<span class="hero__dot">.</span></h1>
 			<p class="hero__lead">
 				以優格種類、菌種（species / strain）與製法（process）為軸，記錄可對照、可重複的發酵實驗。
 			</p>
+			<dl class="stat-strip">
+				<div>
+					<dt>OK</dt>
+					<dd>{ok.length}<span>/{metrics.length}</span></dd>
+				</div>
+				<div>
+					<dt>TEMP</dt>
+					<dd>{usualTemp ?? '—'}<span>°C</span></dd>
+				</div>
+				<div>
+					<dt>TIME</dt>
+					<dd>{formatHours(usualHours)}</dd>
+				</div>
+			</dl>
+			<figure class="trend">
+				<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`最近 ${trend.length} 批的凝乳分數`}>
+					<line x1="0" y1={y(5)} x2={W} y2={y(5)} class="trend__base" />
+					<polyline points={linePoints} class="trend__line" />
+					{trend.map((m, i) => <circle cx={x(i)} cy={y(m.set as number)} r="3" class={m.failed ? 'trend__dot is-ng' : 'trend__dot'} />)}
+				</svg>
+				<figcaption>// 最近 {trend.length} 批的凝乳分數（10 分制），灰點是 NG</figcaption>
+			</figure>
 			<SocialIcons variant="icon" class="hero__social" />
 		</div>
 	</section>
 
 	<section class="section">
 		<div class="wrap">
-			<div class="section__head">
-				<h2>最新批次（Latest Batch）</h2>
-			</div>
+			<p class="data-line">// latest batch</p>
 			<ul class="list">
 				{
 					batches.map(({ id, data }) => (
 						<li>
-							<a class="list-item list-item--current" href={`${base}batches/${id}/`}>
-								<h3>{formatBatchDate(data.date)}</h3>
+							<a class:list={['list-item', 'list-item--current', 'batch-row', { 'is-ng': latest?.failed }]} href={`${base}batches/${id}/`}>
+								<h3>
+									{formatBatchDate(data.date)}{' '}
+									<span class={`result-badge ${latest?.failed ? 'is-ng' : 'is-ok'}`}>{latest?.failed ? 'NG' : 'OK'}</span>
+								</h3>
 								<p class="meta">
-									{formatBatchCultureLabel(data)} · {data.resultSet}
+									{formatBatchCultureLabel(data)} · {latest?.incubationTempC ?? '—'}°C · {formatHours(latest?.incubationHours ?? null)}
+								</p>
+								<p class="meta batch-row__scores">
+									凝乳 {latest?.set ?? '—'} · 質地 {latest?.texture ?? '—'} · 酸度 {latest?.acidity ?? '—'}
 								</p>
 							</a>
 						</li>
