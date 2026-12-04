@@ -31,12 +31,12 @@ const hourRange = (r: { min: number; max: number } | null) =>
 			<section class="record-block" id="time-vs-result">
 				<h2 class="record-block__title">1. 發酵時間與成品<span class="en-sub">Time vs. Result</span></h2>
 				<p class="meta">
-					只看發酵溫度 40–43°C、成功（OK）的批次。分數都換成 10 分制：凝乳、質地越高越好；酸度越高越酸，6 以上很酸、2 以下沒有明顯酸味。
+					只看發酵溫度 40–43°C、成功（OK）的批次。凝乳、酸度都是滿分 10、越高越好，6 分以上才算成功；酸度評分低通常是太酸。
 				</p>
 				<div class="table-scroll">
 					<table class="meta-table">
 						<thead>
-							<tr><th>發酵時間</th><th>批次數</th><th>凝乳</th><th>質地</th><th>酸度</th></tr>
+							<tr><th>發酵時間</th><th>批次數</th><th>凝乳</th><th>酸度</th></tr>
 						</thead>
 						<tbody>
 							{
@@ -45,7 +45,6 @@ const hourRange = (r: { min: number; max: number } | null) =>
 										<td>{b.label}</td>
 										<td>{b.count}</td>
 										<td>{num(b.avgSet)}</td>
-										<td>{num(b.avgTexture)}</td>
 										<td>{num(b.avgAcidity)}</td>
 									</tr>
 								))
@@ -56,7 +55,7 @@ const hourRange = (r: { min: number; max: number } | null) =>
 				{
 					failed.length > 0 && (
 						<p class="meta">
-							失敗（NG，凝乳 5 分以下或站主判定失敗）：
+							失敗（NG，凝乳或酸度 5 分以下，或站主判定失敗）：
 							{failed.map((m, i) => (
 								<>
 									{i > 0 && '、'}
@@ -73,7 +72,7 @@ const hourRange = (r: { min: number; max: number } | null) =>
 			<section class="record-block" id="by-culture">
 				<h2 class="record-block__title">2. 各菌種整理<span class="en-sub">By Culture</span></h2>
 				<p class="meta">
-					「最好的一次」是凝乳＋質地最高的那批；同分取酸度較低的。菌名照紀錄原文分組，名稱寫法不同會分成兩列。平均與最好的一次只算成功（OK）的批次；早期用文字描述成品、沒有分數的批次算進次數，不算進平均。
+					「最好的一次」是凝乳＋酸度總分最高的那批；同分取較新的。菌名照紀錄原文分組，名稱寫法不同會分成兩列。平均與最好的一次只算成功（OK）的批次；早期用文字描述成品、沒有分數的批次算進次數，不算進平均。
 				</p>
 				<div class="table-scroll">
 					<table class="meta-table stack-table">
@@ -83,7 +82,7 @@ const hourRange = (r: { min: number; max: number } | null) =>
 								<th>成功／總次數</th>
 								<th>批次（傳代）</th>
 								<th>發酵時間</th>
-								<th>平均 凝乳／質地／酸度</th>
+								<th>平均 凝乳／酸度</th>
 								<th>最好的一次</th>
 							</tr>
 						</thead>
@@ -99,14 +98,14 @@ const hourRange = (r: { min: number; max: number } | null) =>
 											{c.batchCount}（{c.motherCount}）
 										</td>
 										<td data-label="發酵時間">{hourRange(c.hours)}</td>
-										<td data-label="平均 凝乳／質地／酸度">
-											{num(c.avgSet)}／{num(c.avgTexture)}／{num(c.avgAcidity)}
+										<td data-label="平均 凝乳／酸度">
+											{num(c.avgSet)}／{num(c.avgAcidity)}
 										</td>
 										<td data-label="最好的一次">
 											{c.best && c.bestBatchId ? (
 												<a href={`${base}batches/${c.bestBatchId}/`}>
 													{formatBatchDate(c.best.date)}：{c.best.incubationTempC ?? '—'}°C、{formatHours(c.best.incubationHours)}，
-													{num(c.best.set)}／{num(c.best.texture)}／{num(c.best.acidity)}
+													凝乳 {num(c.best.set)}＋酸度 {num(c.best.acidity)}
 												</a>
 											) : (
 												'—'

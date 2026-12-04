@@ -6,6 +6,9 @@ import {
 	applyEdit,
 	createRecord,
 	lineName,
+	migrateRecord,
+	recordOutcome,
+	SCHEMA_VERSION,
 	minutesLeft,
 	nextAction,
 	sortForHome,
@@ -64,12 +67,13 @@ test('階段按鈕依序記時間，剩餘時間可為負', () => {
 	assert.equal(advance(r), r);
 });
 
-test('修改：分數只收 1–10，上一代與代數改不到', () => {
+test('修改：分數只收 1–10、質地只收三種類型，上一代與代數改不到', () => {
 	const r = createRecord({ kind: 'starter', cultureName: 'A' }, { now: t0 });
-	const e = applyEdit(r, { set: '9', texture: 11, acidity: '', parentId: 'x', generation: 5, hidden: 1 }, at(1));
+	const e = applyEdit(r, { set: '9', acidity: '', textureType: 'gel', parentId: 'x', generation: 5, hidden: 1 }, at(1));
 	assert.equal(e.set, 9);
-	assert.equal(e.texture, null);
 	assert.equal(e.acidity, null);
+	assert.equal(e.textureType, null);
+	assert.equal(applyEdit(r, { textureType: 'stirred' }).textureType, 'stirred');
 	assert.equal(e.parentId, null);
 	assert.equal(e.generation, 0);
 	assert.equal(e.hidden, true);
@@ -90,4 +94,19 @@ test('菌粉建議值', () => {
 	assert.equal(suggestedHours('6–8 小時，天冷可延到 10 小時'), 6);
 	assert.equal(suggestedHours('28–32°C 約 15–22 小時；23–27°C 約 23–30 小時'), 15);
 	assert.equal(suggestedHours(''), null);
+});
+
+test('舊紀錄升級：酸度換算成 10 − 舊值、拿掉質地分數；成功要凝乳與酸度都 6 分以上', () => {
+	const old = { schemaVersion: 1, id: 'r1', set: 9, texture: 8, acidity: 3 };
+	const m = migrateRecord(old);
+	assert.equal(m.schemaVersion, SCHEMA_VERSION);
+	assert.equal(m.acidity, 7);
+	assert.equal('texture' in m, false);
+	assert.equal(m.textureType, null);
+	assert.equal(migrateRecord(m), m); // 已是新格式就不動
+	assert.equal(migrateRecord({ id: 'r2', acidity: null }).acidity, null);
+	assert.equal(recordOutcome({ set: 9, acidity: 7 }), 'OK');
+	assert.equal(recordOutcome({ set: 9, acidity: 5 }), 'NG');
+	assert.equal(recordOutcome({ set: 5, acidity: 9 }), 'NG');
+	assert.equal(recordOutcome({ set: 9, acidity: null }), null);
 });
