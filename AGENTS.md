@@ -34,7 +34,7 @@ App 的淺色／深色選擇在 `src/lib/theme.mjs`（存 localStorage，套在 
 
 頁面讀 `src/content/**/*.md`。改這些檔之後執行 `npm run build`。
 
-批次來源是 `src/content/batches/*.md`。每筆要寫 `result: "OK"` 或 `"NG"`（成功／失敗）；凝乳 5 分以下（10 分制）一定寫 NG，測試會檢查。NG 不算進平均。`npm run batch:sqlite` 只從 Markdown 重建 `data/*.sqlite`（不進版控，要用時自己重建）。頁面不讀 SQLite。
+批次來源是 `src/content/batches/*.md`。每筆要寫 `result: "OK"` 或 `"NG"`（成功／失敗）與質地類型 `textureType`（`set` 凝固型／`stirred` 攪拌型／`drink` 飲用型）。凝乳、酸度都是滿分 10、越高越好（酸度太酸給低分），任一項 5 分以下一定寫 NG，測試會檢查。NG 不算進平均；「最好的一次」看凝乳＋酸度。`npm run batch:sqlite` 只從 Markdown 重建 `data/*.sqlite`（不進版控，要用時自己重建）。頁面不讀 SQLite。
 
 菌粉頁不放店名與連結。沒有評價寫「沒有評價資訊」，沒有菌種寫「沒有菌種資訊」。價格只留金額、幣別、單位、日期。
 

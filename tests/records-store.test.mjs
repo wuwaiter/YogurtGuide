@@ -58,7 +58,7 @@ const storeFor = (env, available = true) =>
 test('存了能讀回來，同一個 id 存兩次是覆蓋', async () => {
 	const env = fakeNative();
 	const store = storeFor(env);
-	const rec = { id: 'a1', kind: 'powder', set: 7, note: '酸度剛好', parent: null, nested: { h: 8 } };
+	const rec = { schemaVersion: 2, id: 'a1', kind: 'powder', set: 7, note: '酸度剛好', parent: null, nested: { h: 8 } };
 	await store.put(rec);
 	assert.deepEqual(await store.get('a1'), rec);
 	assert.deepEqual(await store.all(), [rec]);
@@ -72,12 +72,12 @@ test('存了能讀回來，同一個 id 存兩次是覆蓋', async () => {
 
 test('換頁（網頁重新載入）沿用原生端的連線，不重開', async () => {
 	const env = fakeNative();
-	await storeFor(env).put({ id: 'a1' });
+	await storeFor(env).put({ schemaVersion: 2, id: 'a1' });
 	assert.equal(env.native.created, 1);
 
 	// 下一頁：新的 JS、新的 SQLiteConnection，原生端連線還開著
 	const next = storeFor(env);
-	assert.deepEqual(await next.all(), [{ id: 'a1' }]);
+	assert.deepEqual(await next.all(), [{ schemaVersion: 2, id: 'a1' }]);
 	assert.equal(env.native.created, 1, '不能再 createConnection');
 	assert.equal(env.native.retrieved, 1, '要用 retrieveConnection');
 	assert.equal(env.rows.size, 1);

@@ -4,6 +4,7 @@
 // 注意：移除 App 或在系統設定按「清除資料」，資料庫檔會一起消失；真正的保險是之後的 Google Drive 備份
 // （資料都在同一個 .db 檔，備份時上傳這個檔即可）。
 // 頁面只用 recordStore.all/get/put，換存法只改這個檔。測試見 tests/records-store.test.mjs。
+import { migrateRecord } from './model.mjs';
 
 export interface StoredRecord {
 	id: string;
@@ -65,8 +66,9 @@ export function createRecordStore(deps: StoreDeps) {
 			dbPromise = null; // 下次再試，不要一直卡在失敗
 			throw error;
 		}));
+	// 讀出來時把舊格式升級（src/lib/records/model.mjs 的 migrateRecord），存回去就是新格式。
 	const parse = (rows: unknown[] | undefined) =>
-		((rows ?? []) as { json: string }[]).map((row) => JSON.parse(row.json) as StoredRecord);
+		((rows ?? []) as { json: string }[]).map((row) => migrateRecord(JSON.parse(row.json)) as StoredRecord);
 
 	return {
 		all: async () => parse((await (await db()).query('SELECT json FROM records;')).values),

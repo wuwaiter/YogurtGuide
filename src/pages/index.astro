@@ -4,7 +4,7 @@ import SocialIcons from '../components/SocialIcons.astro';
 import BrandMark from '../components/BrandMark.astro';
 import { getCollection } from 'astro:content';
 import { formatBatchCultureLabel, formatBatchDate } from '../lib/batch-display';
-import { batchMetrics, formatHours } from '../lib/batch-insights.mjs';
+import { TEXTURE_TYPES, batchMetrics, formatHours } from '../lib/batch-insights.mjs';
 
 const all = (await getCollection('batches', ({ data }) => !data.draft)).sort(
 	(a, b) => b.data.date.localeCompare(a.data.date) || b.id.localeCompare(a.id),
@@ -112,7 +112,7 @@ const latest = metrics[0];
 									{formatBatchCultureLabel(data)} · {latest?.incubationTempC ?? '—'}°C · {formatHours(latest?.incubationHours ?? null)}
 								</p>
 								<p class="meta batch-row__scores">
-									凝乳 {latest?.set ?? '—'} · 質地 {latest?.texture ?? '—'} · 酸度 {latest?.acidity ?? '—'}
+									凝乳 {latest?.set ?? '—'} · 酸度 {latest?.acidity ?? '—'} · {latest?.textureType ? TEXTURE_TYPES[latest.textureType] : '—'}
 								</p>
 							</a>
 						</li>
