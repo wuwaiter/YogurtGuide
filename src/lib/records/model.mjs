@@ -1,7 +1,16 @@
 // 使用者自己的優格紀錄：資料格式與規則（不碰儲存、不碰畫面）。
 // 規格見 md/AppPlan.md「第 2 階段」。寫成 .mjs 讓 `node --test` 直接測。
 
-export const SCHEMA_VERSION = 1;
+import { TEXTURE_TYPES } from '../texture-types.mjs';
+
+/**
+ * 1：凝乳／質地／酸度都是 1–10 分，酸度越高越酸。
+ * 2（2026-12-04）：酸度改成評分（越高越好，舊值換算成 10 − 舊值）；質地改成類型（textureType）。
+ */
+export const SCHEMA_VERSION = 2;
+/** 凝乳、酸度 6 分（含）以上才算成功。 */
+export const PASS_MIN = 6;
+export { TEXTURE_TYPES };
 
 /**
  * 發酵類型。passage 一定有上一代；mother、kefir 第一次可以沒有。
@@ -109,8 +118,8 @@ export function createRecord(input, { parent = null, now = new Date() } = {}) {
 		chillStartAt: null,
 		doneAt: null,
 		set: null,
-		texture: null,
 		acidity: null,
+		textureType: null,
 		note: '',
 		hidden: false,
 	};
@@ -152,8 +161,8 @@ const EDITABLE = [
 	'chillStartAt',
 	'doneAt',
 	'set',
-	'texture',
 	'acidity',
+	'textureType',
 	'note',
 	'hidden',
 ];
@@ -163,7 +172,8 @@ export function applyEdit(record, patch, now = new Date()) {
 	for (const key of EDITABLE) {
 		if (!(key in patch)) continue;
 		const v = patch[key];
-		if (['set', 'texture', 'acidity'].includes(key)) out[key] = clampScore(v);
+		if (['set', 'acidity'].includes(key)) out[key] = clampScore(v);
+		else if (key === 'textureType') out[key] = Object.hasOwn(TEXTURE_TYPES, v) ? v : null;
 		else if (['ambientTempC', 'incubationTempC', 'plannedHours'].includes(key)) out[key] = numOrNull(v);
 		else if (key === 'hidden') out[key] = Boolean(v);
 		else if (key.endsWith('At')) out[key] = v ? new Date(v).toISOString() : null;
@@ -206,4 +216,22 @@ export function suggestedTempC(text) {
 export function suggestedHours(text) {
 	const m = String(text ?? '').match(/(\d+(?:\.\d+)?)(?:\s*[–-]\s*\d+(?:\.\d+)?)?\s*小時/);
 	return m ? Number(m[1]) : null;
+}
+
+/** 舊格式的紀錄升級成目前的格式（讀出來時呼叫，存回去就是新格式）。 */
+export function migrateRecord(record) {
+	if (!record || (record.schemaVersion ?? 1) >= SCHEMA_VERSION) return record;
+	const { texture: _oldTexture, ...rest } = record;
+	return {
+		...rest,
+		schemaVersion: SCHEMA_VERSION,
+		acidity: record.acidity == null ? null : clampScore(10 - record.acidity),
+		textureType: null,
+	};
+}
+
+/** 成功或失敗：凝乳、酸度都 6 分以上是 OK，有一個 5 分以下是 NG；還沒評完回傳 null。 */
+export function recordOutcome(record) {
+	if (record.set == null || record.acidity == null) return null;
+	return record.set >= PASS_MIN && record.acidity >= PASS_MIN ? 'OK' : 'NG';
 }

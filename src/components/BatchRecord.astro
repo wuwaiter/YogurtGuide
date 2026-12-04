@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { formatBatchCultureLabel, formatBatchDate } from '../lib/batch-display';
+import { TEXTURE_TYPES } from '../lib/batch-insights.mjs';
 
 interface Props {
 	batch: CollectionEntry<'batches'>['data'];
@@ -148,14 +149,6 @@ function splitOverall(text: string): string[] {
 			<span class="classify-list__body">{d.resultSet}</span>
 		</li>
 		{
-			d.resultTexture && (
-				<li class="classify-list__row">
-					<span class="classify-list__label">質地</span>
-					<span class="classify-list__body">{d.resultTexture}</span>
-				</li>
-			)
-		}
-		{
 			d.resultAcidity && (
 				<li class="classify-list__row">
 					<span class="classify-list__label">酸度</span>
@@ -163,6 +156,13 @@ function splitOverall(text: string): string[] {
 				</li>
 			)
 		}
+		<li class="classify-list__row">
+			<span class="classify-list__label">質地</span>
+			<span class="classify-list__body">
+				{TEXTURE_TYPES[d.textureType]}
+				{d.resultTexture && <>：{d.resultTexture}</>}
+			</span>
+		</li>
 		{
 			d.resultOverall && (
 				<li class="classify-list__row">
