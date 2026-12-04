@@ -33,21 +33,31 @@ export function cultureKey(name) {
 	return String(name ?? '').replace(/\s+/g, '');
 }
 
-/** 凝乳（10 分制）5 分以下一律算失敗。 */
-export const FAILED_SET_MAX = 5;
+/** 凝乳、酸度都是滿分 10；6 分（含）以上才算成功，5 分以下一律算失敗。 */
+export const PASS_MIN = 6;
+export const FAILED_SET_MAX = PASS_MIN - 1;
+
+export { TEXTURE_TYPES } from './texture-types.mjs';
 
 /**
- * 成功或失敗：凝乳 5 分以下一定失敗；其餘看批次的 result（站主判斷，例如有異味而放棄就寫 NG）。
- * 凝乳是文字描述、沒有分數的早期批次，只看 result。
+ * 成功或失敗：凝乳或酸度 5 分以下一定失敗；其餘看批次的 result（站主判斷，例如有異味而放棄就寫 NG）。
+ * 文字描述、沒有分數的早期批次，只看 result。
  */
-export function isFailed(data, set) {
+export function isFailed(data, set, acidity = parseScore10(data.resultAcidity)) {
 	if (set != null && set <= FAILED_SET_MAX) return true;
+	if (acidity != null && acidity <= FAILED_SET_MAX) return true;
 	return data.result === 'NG';
+}
+
+/** 一筆的總分：凝乳＋酸度（滿分 20）；兩個都要有分數。 */
+export function totalScore(m) {
+	return m.set == null || m.acidity == null ? null : m.set + m.acidity;
 }
 
 /** 一筆批次（content collection 的 data）→ 數字化紀錄。 */
 export function batchMetrics(id, data) {
 	const set = parseScore10(data.resultSet);
+	const acidity = parseScore10(data.resultAcidity);
 	return {
 		id,
 		date: data.date,
@@ -59,9 +69,9 @@ export function batchMetrics(id, data) {
 		incubationTempC: parseTempC(data.incubationTempC),
 		incubationHours: parseIncubationHours(data.incubationTimeH),
 		set,
-		texture: parseScore10(data.resultTexture),
-		acidity: parseScore10(data.resultAcidity),
-		failed: isFailed(data, set),
+		acidity,
+		textureType: data.textureType ?? null,
+		failed: isFailed(data, set, acidity),
 	};
 }
 
@@ -78,7 +88,7 @@ function range(values) {
 }
 
 /**
- * 依菌種彙整。最佳批次＝凝乳＋質地最高；同分取酸度較低，再同分取較新。
+ * 依菌種彙整。最佳批次＝凝乳＋酸度（totalScore）最高；同分取較新。
  * 平均、時間範圍與最佳只算成功（OK）的批次；successCount／batchCount 是成功次數／總次數。
  */
 export function summarizeByCulture(metrics) {
@@ -91,12 +101,9 @@ export function summarizeByCulture(metrics) {
 		.map((items) => {
 			const sorted = [...items].sort((a, b) => a.date.localeCompare(b.date));
 			const ok = sorted.filter((m) => !m.failed);
-			const best = ok.filter((m) => m.set != null).sort(
-				(a, b) =>
-					(b.set ?? 0) + (b.texture ?? 0) - ((a.set ?? 0) + (a.texture ?? 0)) ||
-					(a.acidity ?? 10) - (b.acidity ?? 10) ||
-					b.date.localeCompare(a.date),
-			)[0];
+			const best = ok
+				.filter((m) => totalScore(m) != null)
+				.sort((a, b) => totalScore(b) - totalScore(a) || b.date.localeCompare(a.date))[0];
 			return {
 				cultureKey: sorted[0].cultureKey,
 				cultureName: sorted.at(-1).cultureName,
@@ -109,7 +116,6 @@ export function summarizeByCulture(metrics) {
 				hours: range(ok.map((m) => m.incubationHours)),
 				avgHours: avg(ok.map((m) => m.incubationHours)),
 				avgSet: avg(ok.map((m) => m.set)),
-				avgTexture: avg(ok.map((m) => m.texture)),
 				avgAcidity: avg(ok.map((m) => m.acidity)),
 				bestBatchId: best?.id ?? null,
 				best: best
@@ -118,8 +124,8 @@ export function summarizeByCulture(metrics) {
 							incubationTempC: best.incubationTempC,
 							incubationHours: best.incubationHours,
 							set: best.set,
-							texture: best.texture,
 							acidity: best.acidity,
+							textureType: best.textureType,
 						}
 					: null,
 			};
@@ -128,7 +134,7 @@ export function summarizeByCulture(metrics) {
 }
 
 /**
- * 42°C 附近（40–43）成功批次，依發酵時數分三段看平均酸度與凝乳。
+ * 42°C 附近（40–43）成功批次，依發酵時數分三段看平均凝乳與酸度評分（酸度評分越低代表越酸）。
  * 給「時間越久越酸」這類結論一個可查的數字。
  */
 export function hoursBands(metrics) {
@@ -146,7 +152,6 @@ export function hoursBands(metrics) {
 			label,
 			count: items.length,
 			avgSet: avg(items.map((m) => m.set)),
-			avgTexture: avg(items.map((m) => m.texture)),
 			avgAcidity: avg(items.map((m) => m.acidity)),
 		};
 	});

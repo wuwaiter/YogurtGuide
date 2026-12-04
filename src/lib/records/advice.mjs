@@ -21,18 +21,18 @@ export function sameCulture(a, b) {
 
 /**
  * 依一次已完成的成品微調時數：太酸少 1 小時、凝乳太軟多 1 小時。
- * 回傳 { hours, why }。
+ * 酸度是評分（滿分 10、越高越好），4 分以下通常是太酸。回傳 { hours, why }。
  */
 export function adjustFromResult(hours, r) {
-	if (r.acidity != null && r.acidity >= 6) return { hours: hours - 1, why: `酸度 ${r.acidity} 偏酸，少 1 小時` };
+	if (r.acidity != null && r.acidity <= 4) return { hours: hours - 1, why: `酸度只有 ${r.acidity} 分（偏酸），少 1 小時` };
 	if (r.set != null && r.set <= 5) return { hours: hours + 1, why: `凝乳 ${r.set} 偏軟，多 1 小時` };
 	return { hours, why: '成品不錯，照這個時間' };
 }
 
-/** 一筆紀錄的分數：凝乳＋質地，酸度超過 5 每多 1 扣 1。沒評分回傳 null。 */
+/** 一筆紀錄的分數：凝乳＋酸度（和站主批次的算法一樣）。沒評凝乳回傳 null；沒評酸度先用凝乳代替。 */
 function resultScore(r) {
 	if (r.set == null) return null;
-	return r.set + (r.texture ?? r.set) - Math.max(0, (r.acidity ?? 0) - 5);
+	return r.set + (r.acidity ?? r.set);
 }
 
 function fmtDate(iso) {
@@ -150,11 +150,14 @@ export function fermentAdvice(draft, ctx = {}) {
 	const short = bands.find((b) => b.label.includes('以內'));
 	const longer = bands.filter((b) => !b.label.includes('以內') && b.count > 0);
 	if (thermo && hours > 8 && short?.count && longer.length) {
-		const longAcid = Math.max(...longer.map((b) => b.avgAcidity ?? 0));
-		tips.push({
-			level: 'info',
-			text: `站主 ${site.items?.length ?? ''} 次紀錄：40–43°C 發酵 8 小時內平均酸度 ${short.avgAcidity}，超過 8 小時約 ${longAcid}。怕酸就早點看。`,
-		});
+		const scored = longer.filter((b) => b.avgAcidity != null);
+		const longAcid = scored.length ? Math.min(...scored.map((b) => b.avgAcidity)) : null;
+		if (short.avgAcidity != null && longAcid != null) {
+			tips.push({
+				level: 'info',
+				text: `站主 ${site.items?.length ?? ''} 次紀錄：40–43°C 發酵 8 小時內酸度平均 ${short.avgAcidity} 分，超過 8 小時約 ${longAcid} 分（越低越酸）。怕酸就早點看。`,
+			});
+		}
 	}
 	const failed = (site?.items ?? []).filter((m) => m.failed && m.incubationHours != null);
 	if (thermo && failed.length && hours >= Math.min(...failed.map((m) => m.incubationHours)) - 1) {

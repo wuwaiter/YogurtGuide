@@ -61,7 +61,9 @@ const siteJson = JSON.stringify(await batchesDocument()).replace(/</g, '\\u003c'
 		minutesLeft,
 		nextAction,
 		parentKindsFor,
+		recordOutcome,
 		sortForHome,
+		TEXTURE_TYPES,
 		suggestedHours,
 		suggestedTempC,
 	} from '../../lib/records/model.mjs';
@@ -132,9 +134,15 @@ const siteJson = JSON.stringify(await batchesDocument()).replace(/</g, '\\u003c'
 		return mins >= 0 ? `還有 ${text}` : `已超過 ${text}，去看看凝固`;
 	}
 	const scoreText = (r: Rec) =>
-		r.set == null && r.texture == null && r.acidity == null
+		r.set == null && r.acidity == null && !r.textureType
 			? ''
-			: `凝乳 ${r.set ?? '—'}／質地 ${r.texture ?? '—'}／酸度 ${r.acidity ?? '—'}`;
+			: [
+					`凝乳 ${r.set ?? '—'}／酸度 ${r.acidity ?? '—'}`,
+					r.textureType ? TEXTURE_TYPES[r.textureType as keyof typeof TEXTURE_TYPES] : '',
+					recordOutcome(r) ?? '',
+				]
+					.filter(Boolean)
+					.join(' · ');
 
 	async function load() {
 		records = await recordStore.all();
@@ -432,9 +440,17 @@ const siteJson = JSON.stringify(await batchesDocument()).replace(/</g, '\\u003c'
 			}
 			<form id="rec-edit" class="rec-form">
 				<fieldset class="rec-field"><legend>成品評分</legend>
-					${slider('set', '凝乳', r.set)}
-					${slider('texture', '質地', r.texture)}
-					${slider('acidity', '酸度', r.acidity, '6 以上很酸、2 以下無明顯酸味')}
+					${slider('set', '凝乳', r.set, '滿分 10，6 分以上算成功')}
+					${slider('acidity', '酸度', r.acidity, '酸度表現，滿分 10、越高越好；太酸給低分。6 分以上算成功')}
+					<label class="rec-field">質地
+						<select name="textureType">
+							<option value="">還沒選</option>
+							${Object.entries(TEXTURE_TYPES)
+								.map(([key, label]) => `<option value="${key}" ${r.textureType === key ? 'selected' : ''}>${label}</option>`)
+								.join('')}
+						</select>
+					</label>
+					${recordOutcome(r) ? `<p class="meta">目前結果：<strong>${recordOutcome(r)}</strong>（凝乳、酸度都 6 分以上才算成功）</p>` : ''}
 					<label class="rec-field">心得<textarea name="note" rows="3" placeholder="例：凝乳完整，酸味略明顯，下次少 1 小時">${esc(r.note)}</textarea></label>
 				</fieldset>
 				<details class="rec-more">

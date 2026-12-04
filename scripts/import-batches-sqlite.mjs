@@ -30,6 +30,8 @@ CREATE TABLE batches (
   culture_id TEXT,
   method_id TEXT,
   result_set TEXT NOT NULL,
+  result TEXT,
+  texture_type TEXT,
   result_texture TEXT,
   result_acidity TEXT,
   result_whey TEXT,
@@ -132,13 +134,13 @@ export function importBatches(databases, batches) {
 			id, title, title_en, date, ambient_temp_c, peak_heat_c, inoculation_temp_c,
 			incubation_temp_c, incubation_time_h, equipment_device, equipment_vessel, equipment_note,
 			culture_source, culture_name, culture_origin, culture_amount, culture_generation,
-			culture_id, method_id, result_set, result_texture, result_acidity, result_whey,
+			culture_id, method_id, result_set, result, texture_type, result_texture, result_acidity, result_whey,
 			result_flavor, result_overall, photo_album_url, draft
 		) VALUES (
 			?, ?, ?, ?, ?, ?, ?,
 			?, ?, ?, ?, ?,
 			?, ?, ?, ?, ?,
-			?, ?, ?, ?, ?, ?,
+			?, ?, ?, ?, ?, ?, ?, ?,
 			?, ?, ?, ?
 		)
 	`);
@@ -173,6 +175,8 @@ export function importBatches(databases, batches) {
 				textOrNull(data.culture),
 				textOrNull(data.method),
 				data.resultSet,
+				textOrNull(data.result),
+				textOrNull(data.textureType),
 				textOrNull(data.resultTexture),
 				textOrNull(data.resultAcidity),
 				textOrNull(data.resultWhey),

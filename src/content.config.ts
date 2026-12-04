@@ -66,10 +66,15 @@ const batches = defineCollection({
 		cultureGeneration: z.number().int().nonnegative().optional(),
 		culture: reference('cultures').optional(),
 		method: reference('methods').optional(),
+		/** 凝乳評分，滿分 10（例如 "8/10"）；早期批次是文字描述。 */
 		resultSet: z.string(),
-		/** 成功（OK）或失敗（NG），由站主判斷。NG 不列入平均與最佳。 */
+		/** 成功（OK）或失敗（NG）。凝乳或酸度 5 分以下一定是 NG（測試會檢查）。NG 不列入平均與最佳。 */
 		result: z.enum(['OK', 'NG']),
+		/** 質地類型：凝固型（set）、攪拌型（stirred）、飲用型（drink）。 */
+		textureType: z.enum(['set', 'stirred', 'drink']),
+		/** 酸度評分，滿分 10、越高越好（2026-12-04 起；舊的「越高越酸」已換算成 10 − 舊分數）。 */
 		resultAcidity: z.string().optional(),
+		/** 質地的文字描述（選填）。 */
 		resultTexture: z.string().optional(),
 		resultWhey: z.string().optional(),
 		resultFlavor: z.string().optional(),
