@@ -36,7 +36,7 @@
     "photoswipe": "^5.4.4"
   },
   "devDependencies": {
-    "@astrojs/sitemap": "^3.7.6",
+    "@astrojs/sitemap": "^3.7.7",
     "@capacitor/cli": "^8.6.2",
     "@playwright/test": "^1.65.1",
     "fflate": "^0.8.3",
