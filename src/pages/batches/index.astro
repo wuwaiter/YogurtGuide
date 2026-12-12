@@ -83,7 +83,7 @@ const hourRange = (r: { min: number; max: number } | null) =>
 								<th>批次（傳代）</th>
 								<th>發酵時間</th>
 								<th>平均 凝乳／酸度</th>
-								<th>最好的一次</th>
+								<th>最好的一次（凝乳／酸度）</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -101,11 +101,10 @@ const hourRange = (r: { min: number; max: number } | null) =>
 										<td data-label="平均 凝乳／酸度">
 											{num(c.avgSet)}／{num(c.avgAcidity)}
 										</td>
-										<td data-label="最好的一次">
+										<td data-label="最好的一次（凝乳／酸度）">
 											{c.best && c.bestBatchId ? (
 												<a href={`${base}batches/${c.bestBatchId}/`}>
-													{formatBatchDate(c.best.date)}：{c.best.incubationTempC ?? '—'}°C、{formatHours(c.best.incubationHours)}，
-													凝乳 {num(c.best.set)}＋酸度 {num(c.best.acidity)}
+													{num(c.best.set)}/{num(c.best.acidity)} <span style="white-space: nowrap">({formatBatchDate(c.best.date)}、{formatHours(c.best.incubationHours)})</span>
 												</a>
 											) : (
 												'—'
