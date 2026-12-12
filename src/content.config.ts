@@ -43,7 +43,8 @@ const ingredientSchema = z.object({
 });
 
 const batches = defineCollection({
-	loader: glob({ base: './src/content/batches', pattern: '**/*.md' }),
+	// id＝檔名（b_Yogurt_日期），保留大小寫；預設會轉小寫，和 public/batches/ 的照片資料夾對不上。
+	loader: glob({ base: './src/content/batches', pattern: '**/*.md', generateId: ({ entry }) => entry.replace(/\.md$/, '') }),
 	schema: z.object({
 		title: z.string(),
 		titleEn: z.string().optional(),

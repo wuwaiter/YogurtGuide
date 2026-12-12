@@ -174,7 +174,7 @@ test('Worker 入口只匯出 handler（Workers 不接受其他匯出）', () => 
 });
 
 test('safeHref 擋掉跳出資料夾的路徑', () => {
-	assert.equal(safeHref('batches/b022/01.png'), 'batches/b022/01.png');
+	assert.equal(safeHref('batches/b_Yogurt_20261008/01.png'), 'batches/b_Yogurt_20261008/01.png');
 	for (const bad of ['', '/etc/passwd', '../x', 'a/../b', 'a//b', 'a\\b']) assert.equal(safeHref(bad), null, bad);
 });
 
@@ -184,10 +184,10 @@ test('檔案清單：每個檔案的 SHA-256 與大小、不含清單本身；�
 		'index.html': enc('home'),
 		'powders/a.jpg': enc('jpg'),
 		'powders/b.jpg': enc('jpg2'),
-		'batches/b022/01.png': enc('png'),
+		'batches/b_Yogurt_20261008/01.png': enc('png'),
 		[BUILD_MANIFEST_NAME]: enc('[]'),
 	});
-	assert.deepEqual(manifest.map((m) => m.href), ['batches/b022/01.png', 'index.html', 'powders/a.jpg', 'powders/b.jpg']);
+	assert.deepEqual(manifest.map((m) => m.href), ['batches/b_Yogurt_20261008/01.png', 'index.html', 'powders/a.jpg', 'powders/b.jpg']);
 	assert.equal(manifest[1].checksum, '4ea140588150773ce3aace786aeef7f4049ce100fa649c94fbbddb960f1da942');
 	assert.equal(manifest[2].sizeInBytes, 3);
 	assert.deepEqual(categorySummary(manifest), {
