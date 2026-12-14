@@ -4,21 +4,21 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 // 網站或 Android App 實際打包出去的第三方套件。新增會送到使用者端的套件時，加在這裡。
 const packages = [
 	{
-		name: 'Embla Carousel（embla-carousel）',
+		name: 'Embla Carousel (embla-carousel)',
 		version: '8.6.0',
-		use: '菌粉、市售優格包裝圖的左右滑動（網站與 App）',
+		use: '菌粉、市售優格包裝圖的左右滑動 (網站與 App)',
 		copyright: 'Copyright (c) David Jerleke',
 		url: 'https://github.com/davidjerleke/embla-carousel',
 	},
 	{
 		name: 'PhotoSwipe',
 		version: '5.4.4',
-		use: '包裝圖點開全螢幕放大（網站與 App）',
+		use: '包裝圖點開全螢幕放大 (網站與 App)',
 		copyright: 'Copyright (c) 2014-2022 Dmitry Semenov',
 		url: 'https://github.com/dimsemenov/PhotoSwipe',
 	},
 	{
-		name: 'Capacitor（@capacitor/core、@capacitor/android）',
+		name: 'Capacitor (@capacitor/core、@capacitor/android)',
 		version: '8.6.2',
 		use: 'Android App 的外殼',
 		copyright: 'Copyright (c) 2017-present Drifty Co.',
@@ -54,7 +54,7 @@ const packages = [
 	},
 ];
 
-// 放在 public/fonts/ 自架的英文字體。授權全文和字體檔放在一起（OFL.txt）。
+// 放在 public/fonts/ 自架的英文字體。授權全文和字體檔放在一起 (OFL.txt)。
 const base = import.meta.env.BASE_URL;
 const fonts = [
 	{
@@ -68,7 +68,7 @@ const fonts = [
 	{
 		name: 'IBM Plex Mono',
 		use: '數字、標籤',
-		copyright: 'Copyright © 2017 IBM Corp.（保留字體名稱「Plex」）',
+		copyright: 'Copyright © 2017 IBM Corp. (保留字體名稱「Plex」)',
 		license: 'SIL Open Font License 1.1',
 		licenseFile: 'fonts/OFL.txt',
 		url: 'https://github.com/IBM/plex',
@@ -98,7 +98,7 @@ SOFTWARE.`;
 	<section class="section">
 		<div class="wrap">
 			<h1 class="page-title">開放原始碼授權<span class="en-sub">Open Source Licenses</span></h1>
-			<p class="page-lead">網站與 Android App 使用了下列開放原始碼套件（皆為 MIT 授權）與字體。</p>
+			<p class="page-lead">網站與 Android App 使用了下列開放原始碼套件 (皆為 MIT 授權)與字體。</p>
 			<table class="meta-table">
 				<thead>
 					<tr>
@@ -162,10 +162,10 @@ SOFTWARE.`;
 
 			<h2 class="section-kicker">資料來源</h2>
 			<p class="meta">
-				App 的天氣（帶入室溫用）是 <a href="https://api.met.no/" target="_blank" rel="noopener noreferrer">Data from MET Norway</a>（挪威氣象局），
+				App 的天氣 (帶入室溫用)是 <a href="https://api.met.no/" target="_blank" rel="noopener noreferrer">Data from MET Norway</a> (挪威氣象局)，
 				授權 <a href="https://data.norge.no/nlod/en/2.0" target="_blank" rel="noopener noreferrer">NLOD 2.0</a> 與
 				<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>。
-				YogurtGuide 每 3 小時取一次台灣 22 縣市與美國 50 個城市的氣溫預報，整理成每小時一筆（6 小時間隔的時段用線性內插）、四捨五入到 0.1°C，合成一個檔案；App 顯示的是預計發酵時段的平均值。MET Norway 沒有參與或背書本 App。
+				YogurtGuide 每 3 小時取一次台灣 22 縣市與美國 50 個城市的氣溫預報，整理成每小時一筆 (6 小時間隔的時段用線性內插)、四捨五入到 0.1°C，合成一個檔案；App 顯示的是預計發酵時段的平均值。MET Norway 沒有參與或背書本 App。
 			</p>
 		</div>
 	</section>

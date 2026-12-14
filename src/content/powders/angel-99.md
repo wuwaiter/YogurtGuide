@@ -1,5 +1,5 @@
 ---
-brand: "安琪（百鑽）"
+brand: "安琪 (百鑽)"
 brandSlug: "angel"
 productName: "99菌"
 channels:

@@ -7,7 +7,7 @@ export function formatBatchDate(isoDate: string): string {
 	return isoDate.replaceAll('-', '/');
 }
 
-/** `2026-08-01` → `2026.08.01`（field note 用） */
+/** `2026-08-01` → `2026.08.01`(field note 用) */
 export function formatBatchDateDots(isoDate: string): string {
 	return isoDate.replaceAll('-', '.');
 }
@@ -27,7 +27,7 @@ export function formatBatchCultureHeadline(batch: {
 	return name;
 }
 
-/** 取出分數前段，例如 `8/10` → `8`、`4/10（…）` → `4` */
+/** 取出分數前段，例如 `8/10` → `8`、`4/10 (…)` → `4` */
 export function scoreLead(value?: string): string {
 	if (!value?.trim()) return '—';
 	const m = value.trim().match(/^(\d+(?:\.\d+)?)\s*\/\s*\d+/);
@@ -58,17 +58,17 @@ export function formatBatchCultureLabel(batch: {
 
 	switch (batch.cultureSource) {
 		case 'commercial-yogurt':
-			return amount ? `市售優格（${name} ${amount}）` : `市售優格（${name}）`;
+			return amount ? `市售優格 (${name} ${amount})` : `市售優格 (${name})`;
 		case 'new-powder':
-			return `菌粉（${name}）`;
+			return `菌粉 (${name})`;
 		case 'mother': {
 			const generation = batch.cultureGeneration ?? '未記';
 			return amount
-				? `傳代（${name} 傳代*${generation} ${amount}）`
-				: `傳代（${name} 傳代*${generation}）`;
+				? `傳代 (${name} 傳代*${generation} ${amount})`
+				: `傳代 (${name} 傳代*${generation})`;
 		}
 		default:
-			return amount ? `其他（${name} ${amount}）` : `其他（${name}）`;
+			return amount ? `其他 (${name} ${amount})` : `其他 (${name})`;
 	}
 }
 

@@ -4,7 +4,7 @@ brandSlug: "yobite"
 productName: "77菌"
 channels: []
 packSize: "1 克 × 10 條"
-contents: "聚葡萄糖、低聚異麥芽糖；活菌 ≥ 100 億 CFU／袋"
+contents: "聚葡萄糖、低聚異麥芽糖；活菌 ≥ 100 億 CFU/袋"
 temperature: "42°C"
 fermentTime: "8–12 小時"
 strains:
@@ -24,7 +24,7 @@ strains:
     code: "HN001、R0011、020、BR350、L-6、BR340、L-7、BR320、L-8、BR230、L-9、BR351、L-5"
   - name: "長雙歧桿菌長亞種"
     code: "R0175、C02、C025、C011、C26"
-strainGap: "菌株照外袋背面的配料表抄錄（2026-11-02 生產批）：9 個菌種，其中 7 種列出編號，合計 77 株；保加利亞亞種與嗜熱亞種沒有編號。包裝標示「弱酸口感」。"
+strainGap: "菌株照外袋背面的配料表抄錄 (2026-11-02 生產批)：9 個菌種，其中 7 種列出編號，合計 77 株；保加利亞亞種與嗜熱亞種沒有編號。包裝標示「弱酸口感」。"
 priceAmount: "13.9"
 priceCurrency: "CNY"
 priceUnit: "10包"
@@ -37,7 +37,7 @@ packImage: "powders/yobite-77.jpg"
 packCaption: "外袋正面"
 packImages:
   - src: "powders/yobite-77-back.jpg"
-    caption: "外袋背面（配料與菌株）"
+    caption: "外袋背面 (配料與菌株)"
 sortOrder: 520
 draft: false
 ---

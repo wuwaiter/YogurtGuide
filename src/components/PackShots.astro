@@ -1,6 +1,6 @@
 ---
-// 包裝圖區塊：左邊是包裝圖，右邊放呼叫端給的框（slot）。菌粉頁與市售優格頁共用。
-// 多張圖可左右滑（Embla Carousel）；點圖全螢幕放大、可兩指縮放（PhotoSwipe）。網站與 Android App 共用。
+// 包裝圖區塊：左邊是包裝圖，右邊放呼叫端給的框 (slot)。菌粉頁與市售優格頁共用。
+// 多張圖可左右滑 (Embla Carousel)；點圖全螢幕放大、可兩指縮放 (PhotoSwipe)。網站與 Android App 共用。
 interface Props {
 	images: { src: string; caption?: string }[];
 	alt: string;
@@ -101,7 +101,7 @@ const many = images.length > 1;
 			}
 			return item;
 		});
-		// Android 返回鍵先關全螢幕，不會直接離開頁面（src/lib/back-stack.mjs）。
+		// Android 返回鍵先關全螢幕，不會直接離開頁面 (src/lib/back-stack.mjs)。
 		let removeBack: (() => void) | null = null;
 		lightbox.on('beforeOpen', () => {
 			removeBack?.();
@@ -123,7 +123,7 @@ const many = images.length > 1;
 		slides.forEach((slide, index) =>
 			slide.addEventListener('click', (event) => {
 				event.preventDefault();
-				// 點旁邊露出的那張：先滑過去，不直接放大。（拖著滑動的點擊 Embla 會自己擋掉。）
+				// 點旁邊露出的那張：先滑過去，不直接放大。(拖著滑動的點擊 Embla 會自己擋掉。)
 				if (embla && embla.selectedScrollSnap() !== index) {
 					embla.scrollTo(index);
 					return;

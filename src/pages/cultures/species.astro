@@ -17,14 +17,14 @@ interface SpeciesRow {
 
 const coreRows: SpeciesRow[] = [
 	{
-		name: '嗜熱鏈球菌（S 菌）',
+		name: '嗜熱鏈球菌 (S 菌)',
 		latin: '<em>Streptococcus thermophilus</em>',
-		temp: '37–45°C（最佳約 42°C）',
+		temp: '37–45°C (最佳約 42°C)',
 		trait: '產酸較快；乙醛等香氣；同型發酵；部分菌株產 EPS',
 		note: '提供 formate/CO₂ 助共生',
 	},
 	{
-		name: '保加利亞乳桿菌（L 菌）',
+		name: '保加利亞乳桿菌 (L 菌)',
 		latin: '<em>Lactobacillus delbrueckii</em> subsp. <em>bulgaricus</em>',
 		temp: '40–45°C',
 		trait: '蛋白質水解較強；產乙醛；後酸化主因',
@@ -32,9 +32,9 @@ const coreRows: SpeciesRow[] = [
 	},
 ];
 
-/** 乳桿菌 → 雙歧桿菌 → 乳球菌／明串珠菌 → 其他。 */
+/** 乳桿菌 → 雙歧桿菌 → 乳球菌/明串珠菌 → 其他。 */
 const speciesRows: SpeciesRow[] = [
-	{ name: '嗜酸乳桿菌（A 菌）', latin: '<em>Lactobacillus acidophilus</em>', temp: '約 37°C', trait: '耐酸、耐膽鹽；牛奶中長得慢', note: '常作益生添加' },
+	{ name: '嗜酸乳桿菌 (A 菌)', latin: '<em>Lactobacillus acidophilus</em>', temp: '約 37°C', trait: '耐酸、耐膽鹽；牛奶中長得慢', note: '常作益生添加' },
 	,
 	{
 		name: '乾酪乳桿菌',
@@ -79,7 +79,7 @@ const speciesRows: SpeciesRow[] = [
 	,
 	{ name: '約氏乳桿菌', latin: '<em>Lactobacillus johnsonii</em>', temp: '37°C', trait: '耐膽鹽；牛奶中長得差', note: '部分發酵乳使用；La1/NCC 533 屬此物種' },
 	,
-	{ name: '瑞士乳桿菌', latin: '<em>Lactobacillus helveticus</em>', temp: '40–42°C（嗜熱）', trait: '蛋白分解強；產酸量高', note: '起司/發酵乳亦常見' },
+	{ name: '瑞士乳桿菌', latin: '<em>Lactobacillus helveticus</em>', temp: '40–42°C (嗜熱)', trait: '蛋白分解強；產酸量高', note: '起司/發酵乳亦常見' },
 	,
 	{
 		name: '德氏乳桿菌乳亞種',
@@ -154,16 +154,16 @@ const speciesRows: SpeciesRow[] = [
 	{
 		name: '乳脂乳球菌',
 		latin: '<em>Lactococcus cremoris</em>',
-		former: '<em>L. lactis</em> subsp. <em>cremoris</em>（2021 升種）',
+		former: '<em>L. lactis</em> subsp. <em>cremoris</em> (2021 升種)',
 		temp: '25–30°C',
-		trait: '部分菌株產 EPS（黏絲）；40°C 不生長',
+		trait: '部分菌株產 EPS (黏絲)；40°C 不生長',
 	},
 	,
 	{
 		name: '丁二酮乳球菌等',
 		latin: '<em>Lc. lactis</em> biovar <em>diacetylactis</em>',
 		temp: '25–30°C',
-		trait: '檸檬酸變雙乙醯（奶油香）＋CO₂',
+		trait: '檸檬酸變雙乙醯 (奶油香)＋CO₂',
 	},
 	,
 	{
@@ -177,14 +177,14 @@ const speciesRows: SpeciesRow[] = [
 		name: '腸膜明串珠菌腸膜亞種',
 		latin: '<em>Leuconostoc mesenteroides</em> subsp. <em>mesenteroides</em>',
 		temp: '20–30°C',
-		trait: '異型發酵，產 CO₂；有蔗糖時產葡聚糖（黏稠）',
+		trait: '異型發酵，產 CO₂；有蔗糖時產葡聚糖 (黏稠)',
 		note: '泡菜類發酵常見',
 	},
 	,
 	{
 		name: '費氏丙酸桿菌',
 		latin: '<em>Propionibacterium freudenreichii</em>',
-		former: 'subsp. <em>shermanii</em>（謝氏亞種，已併回原種）',
+		former: 'subsp. <em>shermanii</em> (謝氏亞種，已併回原種)',
 		temp: '30–32°C',
 		trait: '產丙酸、乙酸、CO₂；產維生素 B12；生長慢',
 		note: '瑞士乳酪孔洞的來源',
@@ -199,7 +199,7 @@ const speciesRows: SpeciesRow[] = [
 		note: '包裝也寫作「凝乳芽孢桿菌」；不負責優格凝固',
 	},
 	{
-		name: '枯草芽孢桿菌（納豆菌）',
+		name: '枯草芽孢桿菌 (納豆菌)',
 		latin: '<em>Bacillus subtilis</em>',
 		temp: '30–37°C',
 		trait: '形成芽孢；好氧或兼性厭氧；產納豆激酶、維生素 K2',
@@ -214,10 +214,10 @@ const speciesRows: SpeciesRow[] = [
 		note: '腸道保健製劑 Enterogermina 使用；不負責優格凝固',
 	},
 	{
-		name: '丁酸梭菌（酪酸菌、宮入菌）',
+		name: '丁酸梭菌 (酪酸菌、宮入菌)',
 		latin: '<em>Clostridium butyricum</em>',
 		trait: '形成芽孢；嚴格厭氧；大量產丁酸',
-		note: 'MIYAIRI 588（CBM 588）為日本常見製劑菌株，不帶毒素基因；不負責優格凝固',
+		note: 'MIYAIRI 588 (CBM 588)為日本常見製劑菌株，不帶毒素基因；不負責優格凝固',
 	},
 ];
 
@@ -231,7 +231,7 @@ const speciesRows: SpeciesRow[] = [
 				物種是大分類，菌株是同一物種下可追溯的特定個體。益生菌效果不能只看「A 菌/B 菌」，必須對到菌株編號。學名可能隨分類學更名；商品標示常沿用舊名。
 			</p>
 			<p class="meta">
-				閱讀層級：發酵食品名稱（例如 Ayran）→ 微生物物種（例如 <em>Streptococcus thermophilus</em>）→ 特定菌株（例如 OLS3059）。食品名稱不等於物種，同一物種的不同菌株也不保證具有相同製程表現或健康效益。
+				閱讀層級：發酵食品名稱 (例如 Ayran)→ 微生物物種 (例如 <em>Streptococcus thermophilus</em>)→ 特定菌株 (例如 OLS3059)。食品名稱不等於物種，同一物種的不同菌株也不保證具有相同製程表現或健康效益。
 			</p>
 			<section class="record-block" id="core-species">
 				<h2 class="record-block__title">1. 優格核心種<span class="en-sub">Defining Yogurt Cultures</span></h2>
@@ -317,13 +317,13 @@ const speciesRows: SpeciesRow[] = [
 				<p class="meta">這些菌可參與發酵或在成品中存活，但不等於 Codex 定義的優格核心兩菌。</p>
 				<p class="meta">
 					Viili/Filmjölk/Caspian Sea 等常概括為 Lactococcus/Leuconostoc 相關；
-					產黏（ropy）多來自 <em>Lactococcus cremoris</em> 的 EPS 菌株。
+					產黏 (ropy)多來自 <em>Lactococcus cremoris</em> 的 EPS 菌株。
 				</p>
 			</section>
 
 			<section class="record-block" id="numbered-strains">
 				<h2 class="record-block__title">
-					3. 編號菌株清單（{numberedStrains.length}）
+					3. 編號菌株清單 ({numberedStrains.length})
 					<span class="en-sub">Named &amp; Numbered Strains</span>
 				</h2>
 				<p class="page-lead" style="margin-bottom: 1rem;">
@@ -410,7 +410,7 @@ const speciesRows: SpeciesRow[] = [
 						</span>
 					</li>
 					<li class="classify-list__row">
-						<span class="classify-list__label">SCOBY（菌粒）型</span>
+						<span class="classify-list__label">SCOBY (菌粒)型</span>
 						<span class="classify-list__body">
 							細菌與酵母包在多醣基質中；<a href={`${base}cultures/milk-kefir/`}>Milk Kefir</a> 與 <a href={`${base}cultures/water-kefir/`}>Water Kefir</a> 是不同菌粒，不能互換。
 						</span>

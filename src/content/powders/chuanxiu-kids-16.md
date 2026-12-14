@@ -4,7 +4,7 @@ brandSlug: "chuanxiu"
 productName: "兒童16菌"
 channels: []
 packSize: "1 克 × 10 小包"
-contents: "低聚果糖、魚油（DHA，每袋 8 毫克）"
+contents: "低聚果糖、魚油 (DHA，每袋 8 毫克)"
 fermentTime: "8–10 小時"
 strains:
   - name: "嗜熱鏈球菌"

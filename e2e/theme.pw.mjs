@@ -1,10 +1,10 @@
-// 淺色／深色：配色跟著系統、文字對比夠（WCAG AA 4.5:1）、App 設定頁可以手動切換。
+// 淺色/深色：配色跟著系統、文字對比夠 (WCAG AA 4.5:1)、App 設定頁可以手動切換。
 import { expect, test } from '@playwright/test';
 
 const SITE = 'http://localhost:4321/YogurtGuide/';
 const APP = 'http://localhost:4330';
 
-/** 在頁面裡算兩個元素顏色的對比（文字色 vs 實際看到的背景色）。 */
+/** 在頁面裡算兩個元素顏色的對比 (文字色 vs 實際看到的背景色)。 */
 async function contrasts(page, selectors) {
 	return page.evaluate((sels) => {
 		const rgb = (c) => (c.match(/[\d.]+/g) ?? []).slice(0, 4).map(Number);

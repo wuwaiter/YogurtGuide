@@ -1,4 +1,4 @@
-// 原生設定一致性：版本號唯一來源（Version.md、nativeBuild）、授權頁要列出每個 Capacitor 外掛。
+// 原生設定一致性：版本號唯一來源 (Version.md、nativeBuild)、授權頁要列出每個 Capacitor 外掛。
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -11,7 +11,7 @@ test('版本號唯一來源：build.gradle 的 versionName 讀 Version.md、vers
 	const gradle = read('android/app/build.gradle');
 	assert.match(gradle, /versionCode appVersionCode/);
 	assert.match(gradle, /versionName appVersionName/);
-	// gradle 讀的是同一個檔案、同樣的格式（Groovy 規則見 build.gradle，JS 規則見 scripts/version.mjs）
+	// gradle 讀的是同一個檔案、同樣的格式 (Groovy 規則見 build.gradle，JS 規則見 scripts/version.mjs)
 	assert.match(gradle, /new File\(repoRoot, 'md\/Version\.md'\)/);
 	assert.match(gradle, /new File\(repoRoot, 'src\/config\/platforms\.ts'\)/);
 	assert.match(readAppVersion(), /^\d+\.\d+\.\d+$/);

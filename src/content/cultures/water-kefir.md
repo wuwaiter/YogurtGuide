@@ -1,8 +1,8 @@
 ---
-title: "Water Kefir（水克菲爾/Tibicos）"
+title: "Water Kefir (水克菲爾/Tibicos)"
 titleEn: "Water Kefir Grains"
 summary: "以糖水培養的透明至半透明多醣晶粒；與牛奶 Kefir 是不同菌粒、不同基質的發酵系統。"
-species: "Lentilactobacillus hilgardii + Liquorilactobacillus nagelii（舊名 Lactobacillus nagelii）+ Lacticaseibacillus paracasei + Leuconostoc spp. + Acetobacter spp. + yeasts; some grains contain Zymomonas"
+species: "Lentilactobacillus hilgardii + Liquorilactobacillus nagelii (舊名 Lactobacillus nagelii)+ Lacticaseibacillus paracasei + Leuconostoc spp. + Acetobacter spp. + yeasts; some grains contain Zymomonas"
 temperatureClass: "mesophilic"
 form: "water-grains"
 source: "water kefir grains"
@@ -15,11 +15,11 @@ sortOrder: 91
 draft: false
 ---
 
-## 概述（Overview）
+## 概述 (Overview)
 
 Water Kefir 使用 **water kefir grains/crystals** 發酵蔗糖水，常搭配乾果或檸檬提供礦物質與風味。顆粒通常透明至半透明、如果凍或碎水晶；成品偏甜酸、清爽並可能帶氣泡。
 
-它和 [Milk Kefir（牛奶克菲爾/雪蓮菌）](../milk-kefir/) 都是細菌與酵母的共生發酵，但兩者的多醣基質、主要微生物與食物來源不同。**Milk Kefir grains 不能直接當 Water Kefir grains 使用，反之亦然。**
+它和 [Milk Kefir (牛奶克菲爾/雪蓮菌)](../milk-kefir/) 都是細菌與酵母的共生發酵，但兩者的多醣基質、主要微生物與食物來源不同。**Milk Kefir grains 不能直接當 Water Kefir grains 使用，反之亦然。**
 
 ## 市面常見名稱
 
@@ -38,7 +38,7 @@ Water Kefir 使用 **water kefir grains/crystals** 發酵蔗糖水，常搭配�
 
 ## 常見菌相與製作條件
 
-Water Kefir 常見乳酸菌包括 *Lentilactobacillus hilgardii*、*Liquorilactobacillus nagelii*（舊名 *Lactobacillus nagelii*）、*Lacticaseibacillus paracasei* 與 *Leuconostoc*；另有醋酸菌及 *Saccharomyces*、*Dekkera*、*Pichia* 等酵母。部分樣本由 *Zymomonas* 佔優勢。
+Water Kefir 常見乳酸菌包括 *Lentilactobacillus hilgardii*、*Liquorilactobacillus nagelii* (舊名 *Lactobacillus nagelii*)、*Lacticaseibacillus paracasei* 與 *Leuconostoc*；另有醋酸菌及 *Saccharomyces*、*Dekkera*、*Pichia* 等酵母。部分樣本由 *Zymomonas* 佔優勢。
 
 這不是固定配方。研究顯示不同 water kefir grains 可分成 yeast–LAB–AAB 型與 *Zymomonas* 優勢型，即使代謝功能相近，風味與揮發物仍會不同。
 
@@ -61,7 +61,7 @@ Water Kefir 常見乳酸菌包括 *Lentilactobacillus hilgardii*、*Liquorilacto
 4. 二次發酵及密封瓶會累積二氧化碳，必須使用耐壓容器並控制時間。
 5. 成品可能保留糖與少量酒精；兒童、孕婦或需避免酒精者不應把它視為必然零酒精飲料。
 
-## 資料與市場例證（References）
+## 資料與市場例證 (References)
 
 - [Water Kefir 與 Milk Kefir 菌粒比較研究](https://pubmed.ncbi.nlm.nih.gov/35301787/)
 - [Water Kefir 微生物與製程綜述](https://pubmed.ncbi.nlm.nih.gov/33751986/)

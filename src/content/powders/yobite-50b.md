@@ -5,7 +5,7 @@ productName: "500億"
 channels:
   - "taobao"
 packSize: "1 克 × 10 包"
-contents: "聚葡萄糖（≥72%）、低聚異麥芽糖"
+contents: "聚葡萄糖 (≥72%)、低聚異麥芽糖"
 temperature: "42°C"
 fermentTime: "4–6 小時"
 strains: []

@@ -1,8 +1,8 @@
 ---
 // App 專用：檢查並下載新的網頁包。只在 CAP_BUILD=1 的建置被 BaseLayout 引入。
-// 什麼時候檢查：①冷啟動一次 ②從背景回到 App（至少隔 5 分鐘）③首頁（我的紀錄）下拉。
+// 什麼時候檢查：①冷啟動一次 ②從背景回到 App (至少隔 5 分鐘)③首頁 (我的紀錄)下拉。
 // 下載完顯示「有新內容，點這裡更新」，點了立刻換新版；沒點的話，下次重開 App 自動換上。
-// 判斷規則在 src/lib/live-update.mjs（有測試）。
+// 判斷規則在 src/lib/live-update.mjs (有測試)。
 ---
 
 <div class="lu-pull" id="lu-pull" aria-hidden="true"></div>
@@ -26,14 +26,14 @@
 		bundleId: string;
 		url: string;
 		checksum: string;
-		/** 整包 zip 的簽章（SHA256withRSA，base64）。 */
+		/** 整包 zip 的簽章 (SHA256withRSA，base64)。 */
 		signature?: string;
-		/** 有的話用「只下載有變的檔案」模式（經 worker/index.mjs）；沒有就下載整包 zip。 */
+		/** 有的話用「只下載有變的檔案」模式 (經 worker/index.mjs)；沒有就下載整包 zip。 */
 		manifestUrl?: string;
 		minNativeBuild: number;
 	}
 
-	/** 先只下載有變的檔案；失敗（例如舊伺服器、網路中斷）就改下載整包。 */
+	/** 先只下載有變的檔案；失敗 (例如舊伺服器、網路中斷)就改下載整包。 */
 	async function download(latest: LatestBundle) {
 		if (latest.manifestUrl) {
 			try {
@@ -43,7 +43,7 @@
 				// 改用整包
 			}
 		}
-		// 整包 zip：簽章寫在 latest.json（App 有公鑰時一定要有）。
+		// 整包 zip：簽章寫在 latest.json (App 有公鑰時一定要有)。
 		await LiveUpdate.downloadBundle({ bundleId: latest.bundleId, url: latest.url, checksum: latest.checksum, signature: latest.signature });
 	}
 
@@ -123,10 +123,10 @@
 		}
 	});
 
-	// 首頁下拉檢查（只在頁面最上方往下拉才算）。
+	// 首頁下拉檢查 (只在頁面最上方往下拉才算)。
 	function setupPullToCheck() {
 		const path = location.pathname;
-		// App 的首頁是「我的紀錄」（/index.html 會轉到這裡）。
+		// App 的首頁是「我的紀錄」 (/index.html 會轉到這裡)。
 		if (path !== '/records/' && path !== '/records/index.html') return;
 		let startY: number | null = null;
 		let distance = 0;
@@ -191,14 +191,14 @@
 			}
 		});
 
-		// 冷啟動檢查一次（換頁不重複；sessionStorage 在 App 重開後才清空）。
+		// 冷啟動檢查一次 (換頁不重複；sessionStorage 在 App 重開後才清空)。
 		if (sessionStorage.getItem(launchKey)) return;
 		sessionStorage.setItem(launchKey, '1');
 		await check();
 	}
 
 	start().catch(() => {
-		// 檢查失敗（沒網路等）就用手機裡現有的版本，不打擾使用者。
+		// 檢查失敗 (沒網路等)就用手機裡現有的版本，不打擾使用者。
 	});
 </script>
 

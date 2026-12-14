@@ -2,19 +2,19 @@
 // 網站的批次頁、App 的 batches.json 與第 3 步的發酵建議都用這裡的結果。
 // 寫成 .mjs 讓 `node --test` 可以直接測。
 
-/** 發酵溫度：`42` → 42、`約 32（…）` → 32；寫「微波爐保溫」這類沒有數字的回傳 null。 */
+/** 發酵溫度：`42` → 42、`約 32 (…)` → 32；寫「微波爐保溫」這類沒有數字的回傳 null。 */
 export function parseTempC(value) {
 	const m = String(value ?? '').trim().match(/^(?:約\s*)?(\d+(?:\.\d+)?)/);
 	return m ? Number(m[1]) : null;
 }
 
 /**
- * 發酵時數：取第一個「（9h30m）」；舊格式「11h」「6h（其後…）」取開頭。
+ * 發酵時數：取第一個「(9h30m)」；舊格式「11h」「6h (其後…)」取開頭。
  * 冷藏的時數在後面，不會被取到。
  */
 export function parseIncubationHours(value) {
 	const text = String(value ?? '').trim();
-	const paren = text.match(/（(\d+(?:\.\d+)?)h(?:(\d+)m)?）/);
+	const paren = text.match(/\((\d+(?:\.\d+)?)h(?:(\d+)m)?\)/);
 	const lead = text.match(/^(\d+(?:\.\d+)?)h(?:(\d+)m)?/);
 	const m = paren ?? lead;
 	if (!m) return null;
@@ -33,14 +33,14 @@ export function cultureKey(name) {
 	return String(name ?? '').replace(/\s+/g, '');
 }
 
-/** 凝乳、酸度都是滿分 10；6 分（含）以上才算成功，5 分以下一律算失敗。 */
+/** 凝乳、酸度都是滿分 10；6 分 (含)以上才算成功，5 分以下一律算失敗。 */
 export const PASS_MIN = 6;
 export const FAILED_SET_MAX = PASS_MIN - 1;
 
 export { TEXTURE_TYPES } from './texture-types.mjs';
 
 /**
- * 成功或失敗：凝乳或酸度 5 分以下一定失敗；其餘看批次的 result（站主判斷，例如有異味而放棄就寫 NG）。
+ * 成功或失敗：凝乳或酸度 5 分以下一定失敗；其餘看批次的 result (站主判斷，例如有異味而放棄就寫 NG)。
  * 文字描述、沒有分數的早期批次，只看 result。
  */
 export function isFailed(data, set, acidity = parseScore10(data.resultAcidity)) {
@@ -49,12 +49,12 @@ export function isFailed(data, set, acidity = parseScore10(data.resultAcidity)) 
 	return data.result === 'NG';
 }
 
-/** 一筆的總分：凝乳＋酸度（滿分 20）；兩個都要有分數。 */
+/** 一筆的總分：凝乳＋酸度 (滿分 20)；兩個都要有分數。 */
 export function totalScore(m) {
 	return m.set == null || m.acidity == null ? null : m.set + m.acidity;
 }
 
-/** 一筆批次（content collection 的 data）→ 數字化紀錄。 */
+/** 一筆批次 (content collection 的 data)→ 數字化紀錄。 */
 export function batchMetrics(id, data) {
 	const set = parseScore10(data.resultSet);
 	const acidity = parseScore10(data.resultAcidity);
@@ -88,8 +88,8 @@ function range(values) {
 }
 
 /**
- * 依菌種彙整。最佳批次＝凝乳＋酸度（totalScore）最高；同分取較新。
- * 平均、時間範圍與最佳只算成功（OK）的批次；successCount／batchCount 是成功次數／總次數。
+ * 依菌種彙整。最佳批次＝凝乳＋酸度 (totalScore)最高；同分取較新。
+ * 平均、時間範圍與最佳只算成功 (OK)的批次；successCount/batchCount 是成功次數/總次數。
  */
 export function summarizeByCulture(metrics) {
 	const groups = new Map();
@@ -134,7 +134,7 @@ export function summarizeByCulture(metrics) {
 }
 
 /**
- * 42°C 附近（40–43）成功批次，依發酵時數分三段看平均凝乳與酸度評分（酸度評分越低代表越酸）。
+ * 42°C 附近 (40–43)成功批次，依發酵時數分三段看平均凝乳與酸度評分 (酸度評分越低代表越酸)。
  * 給「時間越久越酸」這類結論一個可查的數字。
  */
 export function hoursBands(metrics) {

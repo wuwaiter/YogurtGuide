@@ -27,7 +27,7 @@ strains:
 strainGap: "沒有各株保存編號。15 合 1 的複方代號是 Synpro-15G。優格發酵菌的複方代號是 YO-Mix 499，裡面是嗜熱鏈球菌與保加利亞乳桿菌。官方有一版把嗜熱鏈球菌算兩次，寫成 17 種。"
 priceAmount: "199"
 priceCurrency: "TWD"
-priceUnit: "15包／袋"
+priceUnit: "15包/袋"
 priceOrigin: "shopee"
 priceAsOf: "2026-10-20"
 priceNote: "比價頁仍寫蝦皮商城 NT$199。同月另有賣場顯示已停售。"

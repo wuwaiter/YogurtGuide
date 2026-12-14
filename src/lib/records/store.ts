@@ -1,8 +1,8 @@
-// 紀錄只存在這支手機的 SQLite 資料庫檔（App 私有資料夾），不上傳、不同步。
-// 只有 App（nativeBuild ≥ 2，有 @capacitor-community/sqlite）能存；網站版與打不開時直接丟錯，
+// 紀錄只存在這支手機的 SQLite 資料庫檔 (App 私有資料夾)，不上傳、不同步。
+// 只有 App (nativeBuild ≥ 2，有 @capacitor-community/sqlite)能存；網站版與打不開時直接丟錯，
 // 頁面要顯示錯誤，不能讓使用者以為存好了。
 // 注意：移除 App 或在系統設定按「清除資料」，資料庫檔會一起消失；真正的保險是之後的 Google Drive 備份
-// （資料都在同一個 .db 檔，備份時上傳這個檔即可）。
+// (資料都在同一個 .db 檔，備份時上傳這個檔即可)。
 // 頁面只用 recordStore.all/get/put，換存法只改這個檔。測試見 tests/records-store.test.mjs。
 import { migrateRecord } from './model.mjs';
 
@@ -42,7 +42,7 @@ export interface StoreDeps {
 }
 
 async function openDb(sqlite: SqliteConnection): Promise<DbConnection> {
-	// App 換頁時網頁重新載入，但原生端的連線還開著：先對齊，有就沿用，不重開（重開會出錯）。
+	// App 換頁時網頁重新載入，但原生端的連線還開著：先對齊，有就沿用，不重開 (重開會出錯)。
 	const consistent = (await sqlite.checkConnectionsConsistency()).result;
 	const exists = (await sqlite.isConnection(DB_NAME, false)).result;
 	const db =
@@ -66,7 +66,7 @@ export function createRecordStore(deps: StoreDeps) {
 			dbPromise = null; // 下次再試，不要一直卡在失敗
 			throw error;
 		}));
-	// 讀出來時把舊格式升級（src/lib/records/model.mjs 的 migrateRecord），存回去就是新格式。
+	// 讀出來時把舊格式升級 (src/lib/records/model.mjs 的 migrateRecord)，存回去就是新格式。
 	const parse = (rows: unknown[] | undefined) =>
 		((rows ?? []) as { json: string }[]).map((row) => migrateRecord(JSON.parse(row.json)) as StoredRecord);
 

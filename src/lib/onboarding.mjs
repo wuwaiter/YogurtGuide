@@ -1,4 +1,4 @@
-// 第一次開啟 App 的引導（規格見 md/AppPlan.md「第一次開啟的引導」）。畫面在 src/components/AppOnboarding.astro。
+// 第一次開啟 App 的引導 (規格見 md/AppPlan.md「第一次開啟的引導」)。畫面在 src/components/AppOnboarding.astro。
 
 /** 看過的標記存在 WebView 的 localStorage：移除 App 或清除資料才會再出現。 */
 export const ONBOARDING_KEY = 'yogurtguide.onboardingSeen';
@@ -31,7 +31,7 @@ export const ONBOARDING_PAGES = [
 	},
 ];
 
-/** 還沒看過（或內容版本更新了）就顯示。 */
+/** 還沒看過 (或內容版本更新了)就顯示。 */
 export function shouldShowOnboarding(stored) {
 	return !(Number(stored) >= ONBOARDING_VERSION);
 }

@@ -1,19 +1,19 @@
-// 天氣：Worker 端（抓 MET Norway、整理成 weather.json）與 App 端（挑城市、算平均溫度）共用的規則。
+// 天氣：Worker 端 (抓 MET Norway、整理成 weather.json)與 App 端 (挑城市、算平均溫度)共用的規則。
 // 不碰網路以外的環境，方便 node --test。
-// 資料來源 MET Norway（挪威氣象局）Locationforecast 2.0，授權 NLOD 2.0 與 CC BY 4.0，都允許商用；
-// 條件是標示出處（WEATHER_ATTRIBUTION）、附授權連結、說明有整理過。https://api.met.no/doc/License
-// 使用條款：要帶能識別我們的 User-Agent；同一個地點（北歐以外）最多每 3 小時抓一次。https://api.met.no/doc/TermsOfService
+// 資料來源 MET Norway (挪威氣象局)Locationforecast 2.0，授權 NLOD 2.0 與 CC BY 4.0，都允許商用；
+// 條件是標示出處 (WEATHER_ATTRIBUTION)、附授權連結、說明有整理過。https://api.met.no/doc/License
+// 使用條款：要帶能識別我們的 User-Agent；同一個地點 (北歐以外)最多每 3 小時抓一次。https://api.met.no/doc/TermsOfService
 import { WEATHER_CITIES } from '../data/weather-cities.mjs';
 
 export const WEATHER_URL = 'https://yogurtguide.wuwaiter.com/weather.json';
 export const WEATHER_SCHEMA_VERSION = 1;
-/** App 端快取多久才重抓（Worker 每小時更新三分之一的城市，每個城市每 3 小時更新一次）。 */
+/** App 端快取多久才重抓 (Worker 每小時更新三分之一的城市，每個城市每 3 小時更新一次)。 */
 export const WEATHER_MAX_AGE_MS = 60 * 60 * 1000;
-/** 資料超過這麼久就不用（例如一直沒網路）。 */
+/** 資料超過這麼久就不用 (例如一直沒網路)。 */
 export const WEATHER_STALE_MS = 24 * 60 * 60 * 1000;
 export const WEATHER_ATTRIBUTION = { text: 'Data from MET Norway', url: 'https://api.met.no/' };
 export const WEATHER_LICENSE =
-	'NLOD 2.0（https://data.norge.no/nlod/en/2.0）與 CC BY 4.0（https://creativecommons.org/licenses/by/4.0/），經 YogurtGuide 整理（取每小時氣溫、6 小時間隔的時段用線性內插、四捨五入到 0.1°C）';
+	'NLOD 2.0 (https://data.norge.no/nlod/en/2.0)與 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)，經 YogurtGuide 整理 (取每小時氣溫、6 小時間隔的時段用線性內插、四捨五入到 0.1°C)';
 /** MET Norway 要求的識別用 User-Agent：App 名稱、版本、網站。 */
 export const MET_USER_AGENT = 'YogurtGuide/1.0 https://yogurtguide.wuwaiter.com/';
 /** 每個城市保留幾小時的預報。 */
@@ -24,12 +24,12 @@ export const WEATHER_HOURS = 72;
  */
 export const WEATHER_GROUPS = 3;
 
-/** 第幾組（依 UTC 的小時輪流）。 */
+/** 第幾組 (依 UTC 的小時輪流)。 */
 export function weatherGroupFor(now = new Date()) {
 	return Math.floor(now.getTime() / 3_600_000) % WEATHER_GROUPS;
 }
 
-/** 這一組的城市（依清單順序取餘數分組）。 */
+/** 這一組的城市 (依清單順序取餘數分組)。 */
 export function citiesForGroup(group, cities = WEATHER_CITIES) {
 	return cities.filter((_, i) => i % WEATHER_GROUPS === group);
 }
@@ -37,7 +37,7 @@ export function citiesForGroup(group, cities = WEATHER_CITIES) {
 /** MET 的座標最多 4 位小數。 */
 const coord = (n) => String(Math.round(n * 10_000) / 10_000);
 
-/** 一個城市的 Locationforecast（compact）網址。 */
+/** 一個城市的 Locationforecast (compact)網址。 */
 export function metNoUrl(city) {
 	return `https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${coord(city.lat)}&lon=${coord(city.lon)}`;
 }
@@ -69,7 +69,7 @@ export function hourlyFromMetNo(json, hours = WEATHER_HOURS) {
 }
 
 /**
- * 把這次抓到的城市併進上一份 weather.json（其他組的城市沿用上一次的資料）。
+ * 把這次抓到的城市併進上一份 weather.json (其他組的城市沿用上一次的資料)。
  * 不在城市清單裡的舊城市會被拿掉。
  */
 export function mergeWeatherDocument(previous, updates, now = new Date(), cities = WEATHER_CITIES) {

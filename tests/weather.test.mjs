@@ -122,7 +122,7 @@ test('Worker 排程：每個城市帶識別用 User-Agent 抓 MET，輪完 3 組
 	};
 	for (let group = 0; group < 3; group++) await refreshWeather(env, { fetchImpl, group });
 	assert.deepEqual([...agents], ['YogurtGuide/1.0 https://yogurtguide.wuwaiter.com/']);
-	// 一組全部失敗：丟錯、KV 不動（模擬的失敗訊息不印出來，免得看起來像真的出錯）
+	// 一組全部失敗：丟錯、KV 不動 (模擬的失敗訊息不印出來，免得看起來像真的出錯)
 	const before = env.kv.get(WEATHER_KEY);
 	const logged = [];
 	const originalError = console.error;
@@ -168,7 +168,7 @@ test('Worker Live Update：?href= 轉成 files/ 底下的檔案，帶 X-Checksum
 	assert.equal((await get('nope.png')).status, 404);
 });
 
-test('Worker 入口只匯出 handler（Workers 不接受其他匯出）', () => {
+test('Worker 入口只匯出 handler (Workers 不接受其他匯出)', () => {
 	assert.equal(typeof entry.fetch, 'function');
 	assert.equal(typeof entry.scheduled, 'function');
 });
@@ -198,7 +198,7 @@ test('檔案清單：每個檔案的 SHA-256 與大小、不含清單本身；�
 	assert.equal(BUILD_MANIFEST_NAME, MANIFEST_NAME);
 });
 
-test('Live Update 簽章：Worker 依 signatures.json 帶 X-Signature（清單檔也要有），簽章能用公鑰驗過', async () => {
+test('Live Update 簽章：Worker 依 signatures.json 帶 X-Signature (清單檔也要有)，簽章能用公鑰驗過', async () => {
 	const { generateKeyPairSync } = await import('node:crypto');
 	const { signBytes, verifyBytes } = await import('../scripts/build-app.mjs');
 	const { publicKey, privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });

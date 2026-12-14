@@ -19,17 +19,17 @@ const data = culture.data;
 const { Content } = await render(culture);
 
 const tempLabel: Record<string, string> = {
-	thermophilic: '中高溫（嗜熱菌）',
-	mesophilic: '常溫（中溫菌）',
+	thermophilic: '中高溫 (嗜熱菌)',
+	mesophilic: '常溫 (中溫菌)',
 };
 
 const formLabel: Record<string, string> = {
-	powder: '粉劑（powder）',
-	liquid: '液態（liquid）',
-	'milk-grains': '牛奶菌粒（milk kefir grains）',
-	'water-grains': '水晶粒（water kefir grains）',
-	'commercial-yogurt': '市售優格（commercial yogurt）',
-	other: '其他（other）',
+	powder: '粉劑 (powder)',
+	liquid: '液態 (liquid)',
+	'milk-grains': '牛奶菌粒 (milk kefir grains)',
+	'water-grains': '水晶粒 (water kefir grains)',
+	'commercial-yogurt': '市售優格 (commercial yogurt)',
+	other: '其他 (other)',
 };
 ---
 
@@ -52,19 +52,19 @@ const formLabel: Record<string, string> = {
 					{
 						data.species && (
 							<tr>
-								<th>菌相（species）</th>
+								<th>菌相 (species)</th>
 								<td>{data.species}</td>
 							</tr>
 						)
 					}
 					<tr>
-						<th>型態（form）</th>
+						<th>型態 (form)</th>
 						<td>{formLabel[data.form ?? 'powder'] ?? data.form ?? 'powder'}</td>
 					</tr>
 					{
 						data.tempRangeC && (
 							<tr>
-								<th>適溫（temp）</th>
+								<th>適溫 (temp)</th>
 								<td>{data.tempRangeC}°C</td>
 							</tr>
 						)
@@ -72,7 +72,7 @@ const formLabel: Record<string, string> = {
 					{
 						data.timeRangeH && (
 							<tr>
-								<th>時間（time）</th>
+								<th>時間 (time)</th>
 								<td>{data.timeRangeH} h</td>
 							</tr>
 						)
@@ -80,7 +80,7 @@ const formLabel: Record<string, string> = {
 					{
 						data.flavorProfile && (
 							<tr>
-								<th>風味（flavor）</th>
+								<th>風味 (flavor)</th>
 								<td>{data.flavorProfile}</td>
 							</tr>
 						)
@@ -88,7 +88,7 @@ const formLabel: Record<string, string> = {
 					{
 						data.textureProfile && (
 							<tr>
-								<th>質地（texture）</th>
+								<th>質地 (texture)</th>
 								<td>{data.textureProfile}</td>
 							</tr>
 						)

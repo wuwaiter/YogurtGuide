@@ -34,7 +34,7 @@ strains:
   - name: "鼠李糖乳桿菌"
     code: "HN001"
 priceAsOf: "2026-10-20"
-priceNote: "這次沒有打開淘寶商品頁。其他商城彙整見過約 CN¥9.8／10 小包，不當作淘寶標價。"
+priceNote: "這次沒有打開淘寶商品頁。其他商城彙整見過約 CN¥9.8/10 小包，不當作淘寶標價。"
 reviewTier: "none"
 review: "這次沒有評價。"
 sortOrder: 400

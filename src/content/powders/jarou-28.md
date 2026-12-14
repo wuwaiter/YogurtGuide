@@ -13,7 +13,7 @@ strains:
 strainGap: "商品頁寫「五株乳酸菌與專利植物乳桿菌 LP28」。只公開 LP28，其餘名稱沒有列出。"
 priceAmount: "560"
 priceCurrency: "TWD"
-priceUnit: "16包／盒"
+priceUnit: "16包/盒"
 priceOrigin: "official"
 priceAsOf: "2026-10-20"
 priceNote: "官網單盒 NT$560。蝦皮看到的是三盒約 NT$1,530–1,560。"

@@ -1,6 +1,6 @@
 ---
-// App 專用：左上「三條線」按鈕打開的側邊選單。選單內容在 BaseLayout（#app-drawer），這裡只放開關的程式與樣式。
-// 也在這裡接 Android 返回鍵：先關最上層的浮動畫面（src/lib/back-stack.mjs），沒有才回上一頁，第一頁就離開 App。
+// App 專用：左上「三條線」按鈕打開的側邊選單。選單內容在 BaseLayout (#app-drawer)，這裡只放開關的程式與樣式。
+// 也在這裡接 Android 返回鍵：先關最上層的浮動畫面 (src/lib/back-stack.mjs)，沒有才回上一頁，第一頁就離開 App。
 ---
 
 <script>
@@ -9,7 +9,7 @@
 	import { handleBack, pushBack } from '../lib/back-stack.mjs';
 	import { effectiveTheme, readTheme } from '../lib/theme.mjs';
 
-	// 狀態列的時間、電池圖示跟著淺色／深色換色（Capacitor 8 內建 SystemBars，不用另外裝外掛）。
+	// 狀態列的時間、電池圖示跟著淺色/深色換色 (Capacitor 8 內建 SystemBars，不用另外裝外掛)。
 	if (Capacitor.isNativePlatform()) {
 		const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
 		const syncBars = () => {
@@ -22,7 +22,7 @@
 	}
 
 	if (Capacitor.isNativePlatform()) {
-		// 接手返回鍵後，系統預設的「回上一頁／離開」要自己做。
+		// 接手返回鍵後，系統預設的「回上一頁/離開」要自己做。
 		App.addListener('backButton', ({ canGoBack }) => {
 			if (handleBack()) return;
 			if (canGoBack) window.history.back();
@@ -43,7 +43,7 @@
 			document.body.classList.toggle('drawer-open', open);
 		};
 		button.addEventListener('click', () => setOpen(drawer.hidden));
-		// 點背景、選單裡的連結（含「使用說明」）都關閉。
+		// 點背景、選單裡的連結 (含「使用說明」)都關閉。
 		drawer.querySelectorAll('[data-close-drawer], .drawer__link').forEach((el) =>
 			el.addEventListener('click', () => setOpen(false)),
 		);
