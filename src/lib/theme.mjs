@@ -1,9 +1,9 @@
-// 淺色／深色：App 設定頁可以選「跟隨系統／淺色／深色」，存在 localStorage。
-// <head> 裡有一段同樣規則的小程式（src/layouts/BaseLayout.astro），在畫面出來前先套上，避免閃一下。
+// 淺色/深色：App 設定頁可以選「跟隨系統/淺色/深色」，存在 localStorage。
+// <head> 裡有一段同樣規則的小程式 (src/layouts/BaseLayout.astro)，在畫面出來前先套上，避免閃一下。
 export const THEME_KEY = 'yogurtguide.theme';
 export const THEMES = ['system', 'light', 'dark'];
 
-/** 存的值 → 合法的選項（亂填或沒填都是跟隨系統）。 */
+/** 存的值 → 合法的選項 (亂填或沒填都是跟隨系統)。 */
 export function normalizeTheme(value) {
 	return THEMES.includes(value) ? value : 'system';
 }

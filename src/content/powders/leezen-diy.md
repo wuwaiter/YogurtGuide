@@ -4,7 +4,7 @@ brandSlug: "leezen"
 productName: "高優活 DIY 優格粉"
 channels: []
 packSize: "共 30 克，10 包"
-contents: "乳糖、即溶濃縮乳清蛋白（含大豆卵磷脂）、阿拉伯膠、麥芽糊精、海藻糖、玉米澱粉、微晶纖維素、乳糖酶（含樹薯糊精）"
+contents: "乳糖、即溶濃縮乳清蛋白 (含大豆卵磷脂)、阿拉伯膠、麥芽糊精、海藻糖、玉米澱粉、微晶纖維素、乳糖酶 (含樹薯糊精)"
 temperature: "室溫；27°C 以下改用電鍋保溫"
 fermentTime: "室溫 20–24 小時；電鍋保溫 15–18 小時"
 strains:

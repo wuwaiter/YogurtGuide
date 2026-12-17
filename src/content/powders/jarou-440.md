@@ -3,7 +3,7 @@ brand: "家酪優"
 brandSlug: "jarou"
 productName: "440營業用優格菌"
 channels: []
-packSize: "30 克／瓶"
+packSize: "30 克/瓶"
 strains:
   - name: "長雙歧桿菌"
   - name: "嗜酸乳桿菌"

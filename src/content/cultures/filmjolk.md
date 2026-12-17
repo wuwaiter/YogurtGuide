@@ -1,5 +1,5 @@
 ---
-title: "Filmjölk（瑞典）"
+title: "Filmjölk (瑞典)"
 titleEn: "Filmjölk"
 summary: "常溫風格；偏可飲/優格狀。菌相為乳球菌＋明串珠菌，通常不含黴菌。"
 species: "Lactococcus lactis subsp. lactis + Lactococcus cremoris + biovar diacetylactis + Leuconostoc mesenteroides"
@@ -13,7 +13,7 @@ sortOrder: 60
 draft: false
 ---
 
-## 概述（Overview）
+## 概述 (Overview)
 
 瑞典常溫發酵乳。商業菌種商製程建議約 **20–21°C/18–20 h**。口感對照表常歸「布丁/優格狀」旁。
 

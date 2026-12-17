@@ -52,7 +52,7 @@ test('同時多筆發酵：各自一個通知 id、各自排時間', () => {
 	assert.notEqual(yogurt.at.getTime(), yogurt2.at.getTime());
 });
 
-test('不在發酵中就取消；時間已過就不動（保留延後的提醒）', () => {
+test('不在發酵中就取消；時間已過就不動 (保留延後的提醒)', () => {
 	for (const phase of ['planned', 'chilling', 'done']) assert.equal(reminderPlan({ ...rec, phase }, now).action, 'cancel');
 	assert.equal(reminderPlan({ ...rec, plannedHours: null }, now).action, 'cancel');
 	assert.equal(reminderPlan({ ...rec, plannedHours: 0.5 }, now).action, 'keep');

@@ -43,7 +43,7 @@ const ingredientSchema = z.object({
 });
 
 const batches = defineCollection({
-	// id＝檔名（b_Yogurt_日期），保留大小寫；預設會轉小寫，和 public/batches/ 的照片資料夾對不上。
+	// id＝檔名 (b_Yogurt_日期)，保留大小寫；預設會轉小寫，和 public/batches/ 的照片資料夾對不上。
 	loader: glob({ base: './src/content/batches', pattern: '**/*.md', generateId: ({ entry }) => entry.replace(/\.md$/, '') }),
 	schema: z.object({
 		title: z.string(),
@@ -67,15 +67,15 @@ const batches = defineCollection({
 		cultureGeneration: z.number().int().nonnegative().optional(),
 		culture: reference('cultures').optional(),
 		method: reference('methods').optional(),
-		/** 凝乳評分，滿分 10（例如 "8/10"）；早期批次是文字描述。 */
+		/** 凝乳評分，滿分 10 (例如 "8/10")；早期批次是文字描述。 */
 		resultSet: z.string(),
-		/** 成功（OK）或失敗（NG）。凝乳或酸度 5 分以下一定是 NG（測試會檢查）。NG 不列入平均與最佳。 */
+		/** 成功 (OK)或失敗 (NG)。凝乳或酸度 5 分以下一定是 NG (測試會檢查)。NG 不列入平均與最佳。 */
 		result: z.enum(['OK', 'NG']),
-		/** 質地類型：凝固型（set）、攪拌型（stirred）、飲用型（drink）。 */
+		/** 質地類型：凝固型 (set)、攪拌型 (stirred)、飲用型 (drink)。 */
 		textureType: z.enum(['set', 'stirred', 'drink']),
-		/** 酸度評分，滿分 10、越高越好（2026-12-04 起；舊的「越高越酸」已換算成 10 − 舊分數）。 */
+		/** 酸度評分，滿分 10、越高越好 (2026-12-04 起；舊的「越高越酸」已換算成 10 − 舊分數)。 */
 		resultAcidity: z.string().optional(),
-		/** 質地的文字描述（選填）。 */
+		/** 質地的文字描述 (選填)。 */
 		resultTexture: z.string().optional(),
 		resultWhey: z.string().optional(),
 		resultFlavor: z.string().optional(),
@@ -118,7 +118,7 @@ const glossary = defineCollection({
 	}),
 });
 
-// 包裝圖：packImage 是第一張，packImages 是後面幾張（翻頁顯示）。菌粉與市售優格共用。
+// 包裝圖：packImage 是第一張，packImages 是後面幾張 (翻頁顯示)。菌粉與市售優格共用。
 const packImageFields = {
 	packImage: z.string().optional(),
 	packCaption: z.string().optional(),
@@ -138,7 +138,7 @@ const marketYogurts = defineCollection({
 		brand: z.string(),
 		productName: z.string(),
 		recommendationStars: z.number().int().min(0).max(3).default(0),
-		// 營養標示（每 100 g 或每 100 ml，見 nutritionBasis）。二、三星依蛋白質、脂肪、碳水或糖判斷。
+		// 營養標示 (每 100 g 或每 100 ml，見 nutritionBasis)。二、三星依蛋白質、脂肪、碳水或糖判斷。
 		energyKcalPer100: z.number().nonnegative().optional(),
 		proteinPer100: z.number().nonnegative().optional(),
 		fatPer100: z.number().nonnegative().optional(),

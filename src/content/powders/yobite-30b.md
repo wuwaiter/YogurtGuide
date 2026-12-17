@@ -4,7 +4,7 @@ brandSlug: "yobite"
 productName: "300億"
 channels: []
 packSize: "1 克 × 10 包"
-contents: "聚葡萄糖（≥72%）、低聚異麥芽糖"
+contents: "聚葡萄糖 (≥72%)、低聚異麥芽糖"
 temperature: "42°C"
 fermentTime: "6–8 小時"
 strains: []

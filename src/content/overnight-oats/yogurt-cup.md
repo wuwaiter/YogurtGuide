@@ -12,7 +12,7 @@ ingredients:
   - name: "奇亞籽"
     amount: 10
     unit: g
-  - name: "無糖豆漿／鮮奶"
+  - name: "無糖豆漿/鮮奶"
     amount: 30
     amountMax: 50
     unit: g

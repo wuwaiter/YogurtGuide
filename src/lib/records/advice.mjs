@@ -1,6 +1,6 @@
 // 發酵建議：依「自己的紀錄 → 上一代 → 站主批次 → 菌粉包裝 → 類型預設」的順序推出這次的發酵時數，
 // 再依溫度、室溫、時間點給環境提示。全部在手機上算，不上傳。每條建議都附依據，讓使用者知道為什麼。
-// 站主資料來自 app-content/v1/batches.json（src/lib/batch-insights.mjs 產生）。
+// 站主資料來自 app-content/v1/batches.json (src/lib/batch-insights.mjs 產生)。
 
 import { KINDS, actualHours, localDate } from './model.mjs';
 
@@ -9,7 +9,7 @@ const round05 = (h) => Math.round(h * 2) / 2;
 const clamp = (h, lo, hi) => Math.min(hi, Math.max(lo, h));
 const HOURS_LIMIT = { starter: [4, 14], passage: [4, 14], mother: [4, 24], kefir: [12, 48] };
 
-/** 菌名是否指同一種：去空白後相等，或一方包含另一方（至少 3 個字）。 */
+/** 菌名是否指同一種：去空白後相等，或一方包含另一方 (至少 3 個字)。 */
 export function sameCulture(a, b) {
 	const x = key(a);
 	const y = key(b);
@@ -21,15 +21,15 @@ export function sameCulture(a, b) {
 
 /**
  * 依一次已完成的成品微調時數：太酸少 1 小時、凝乳太軟多 1 小時。
- * 酸度是評分（滿分 10、越高越好），4 分以下通常是太酸。回傳 { hours, why }。
+ * 酸度是評分 (滿分 10、越高越好)，4 分以下通常是太酸。回傳 { hours, why }。
  */
 export function adjustFromResult(hours, r) {
-	if (r.acidity != null && r.acidity <= 4) return { hours: hours - 1, why: `酸度只有 ${r.acidity} 分（偏酸），少 1 小時` };
+	if (r.acidity != null && r.acidity <= 4) return { hours: hours - 1, why: `酸度只有 ${r.acidity} 分 (偏酸)，少 1 小時` };
 	if (r.set != null && r.set <= 5) return { hours: hours + 1, why: `凝乳 ${r.set} 偏軟，多 1 小時` };
 	return { hours, why: '成品不錯，照這個時間' };
 }
 
-/** 一筆紀錄的分數：凝乳＋酸度（和站主批次的算法一樣）。沒評凝乳回傳 null；沒評酸度先用凝乳代替。 */
+/** 一筆紀錄的分數：凝乳＋酸度 (和站主批次的算法一樣)。沒評凝乳回傳 null；沒評酸度先用凝乳代替。 */
 function resultScore(r) {
 	if (r.set == null) return null;
 	return r.set + (r.acidity ?? r.set);
@@ -44,10 +44,10 @@ function fmtDate(iso) {
  * @param {object} draft  這次的條件：kind、cultureName、incubationTempC、ambientTempC、ingredients
  * @param {object} ctx
  *   records   使用者全部紀錄
- *   parent    上一代（傳代時）
- *   site      batches.json 的內容（items、cultures、hoursBands）
+ *   parent    上一代 (傳代時)
+ *   site      batches.json 的內容 (items、cultures、hoursBands)
  *   pkg       菌粉包裝建議 { hours, text }
- *   now       現在時間（算幾點去看）
+ *   now       現在時間 (算幾點去看)
  *   excludeId 單筆畫面看自己時，不拿自己當依據
  */
 export function fermentAdvice(draft, ctx = {}) {
@@ -67,7 +67,7 @@ export function fermentAdvice(draft, ctx = {}) {
 		const best = mine[0].r;
 		const adj = adjustFromResult(actualHours(best), best);
 		hours = adj.hours;
-		basis.push({ source: 'mine', text: `你 ${fmtDate(best.startedOn)} 做同一種菌發酵 ${actualHours(best)} 小時（凝乳 ${best.set}、酸度 ${best.acidity ?? '—'}）：${adj.why}` });
+		basis.push({ source: 'mine', text: `你 ${fmtDate(best.startedOn)} 做同一種菌發酵 ${actualHours(best)} 小時 (凝乳 ${best.set}、酸度 ${best.acidity ?? '—'})：${adj.why}` });
 		if (mine.length > 1) basis.push({ source: 'mine', text: `共比較了你 ${mine.length} 次同菌紀錄，取結果最好的一次` });
 	}
 
@@ -85,7 +85,7 @@ export function fermentAdvice(draft, ctx = {}) {
 	const siteCulture = site?.cultures?.find((c) => sameCulture(c.cultureName, name));
 	if (siteCulture?.best?.incubationHours != null) {
 		const b = siteCulture.best;
-		const text = `站主做 ${siteCulture.cultureName} ${siteCulture.batchCount} 次，最好的一次是 ${b.incubationTempC ?? '—'}°C、${b.incubationHours} 小時（凝乳 ${b.set}、酸度 ${b.acidity ?? '—'}）`;
+		const text = `站主做 ${siteCulture.cultureName} ${siteCulture.batchCount} 次，最好的一次是 ${b.incubationTempC ?? '—'}°C、${b.incubationHours} 小時 (凝乳 ${b.set}、酸度 ${b.acidity ?? '—'})`;
 		if (hours == null) {
 			hours = b.incubationHours;
 			basis.push({ source: 'site', text });
@@ -155,13 +155,13 @@ export function fermentAdvice(draft, ctx = {}) {
 		if (short.avgAcidity != null && longAcid != null) {
 			tips.push({
 				level: 'info',
-				text: `站主 ${site.items?.length ?? ''} 次紀錄：40–43°C 發酵 8 小時內酸度平均 ${short.avgAcidity} 分，超過 8 小時約 ${longAcid} 分（越低越酸）。怕酸就早點看。`,
+				text: `站主 ${site.items?.length ?? ''} 次紀錄：40–43°C 發酵 8 小時內酸度平均 ${short.avgAcidity} 分，超過 8 小時約 ${longAcid} 分 (越低越酸)。怕酸就早點看。`,
 			});
 		}
 	}
 	const failed = (site?.items ?? []).filter((m) => m.failed && m.incubationHours != null);
 	if (thermo && failed.length && hours >= Math.min(...failed.map((m) => m.incubationHours)) - 1) {
-		tips.push({ level: 'warn', text: `站主曾在 ${failed[0].incubationHours} 小時失敗過（凝乳太差），時間太長不一定比較好。` });
+		tips.push({ level: 'warn', text: `站主曾在 ${failed[0].incubationHours} 小時失敗過 (凝乳太差)，時間太長不一定比較好。` });
 	}
 	if (thermo && draft.ingredients !== undefined && !/奶粉/.test(draft.ingredients ?? '')) {
 		tips.push({ level: 'info', text: '想要更濃稠，可以加 1–2 湯匙脫脂奶粉。' });

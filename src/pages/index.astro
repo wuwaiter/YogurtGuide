@@ -11,7 +11,7 @@ const all = (await getCollection('batches', ({ data }) => !data.draft)).sort(
 );
 const batches = all.slice(0, 1);
 const base = import.meta.env.BASE_URL;
-// App 的首頁是「我的紀錄」：App 版的 index.html 只做轉址，不載入版面（避免 Live Update 檢查在轉址途中被中斷）。
+// App 的首頁是「我的紀錄」：App 版的 index.html 只做轉址，不載入版面 (避免 Live Update 檢查在轉址途中被中斷)。
 const forApp = process.env.CAP_BUILD === '1';
 
 // 首頁的數據列：成功次數、成功批次最常用的溫度、成功批次發酵時數的中位數。
@@ -29,7 +29,7 @@ const median = (values: number[]) => {
 const usualTemp = mode(ok.map((m) => m.incubationTempC).filter((v): v is number => v != null));
 const usualHours = median(ok.map((m) => m.incubationHours).filter((v): v is number => v != null));
 
-// 趨勢線：最近 16 批的凝乳分數（舊 → 新），NG 用灰點。
+// 趨勢線：最近 16 批的凝乳分數 (舊 → 新)，NG 用灰點。
 const trend = metrics
 	.filter((m) => m.set != null)
 	.slice(0, 16)
@@ -68,7 +68,7 @@ const latest = metrics[0];
 			</div>
 			<h1 class="hero__title">Ferment with data<span class="hero__dot">.</span></h1>
 			<p class="hero__lead">
-				以優格種類、菌種（species / strain）與製法（process）為軸，記錄可對照、可重複的發酵實驗。
+				以優格種類、菌種 (species / strain)與製法 (process)為軸，記錄可對照、可重複的發酵實驗。
 			</p>
 			<dl class="stat-strip">
 				<div>
@@ -90,7 +90,7 @@ const latest = metrics[0];
 					<polyline points={linePoints} class="trend__line" />
 					{trend.map((m, i) => <circle cx={x(i)} cy={y(m.set as number)} r="3" class={m.failed ? 'trend__dot is-ng' : 'trend__dot'} />)}
 				</svg>
-				<figcaption>// 最近 {trend.length} 批的凝乳分數（10 分制），灰點是 NG</figcaption>
+				<figcaption>// 最近 {trend.length} 批的凝乳分數 (10 分制)，灰點是 NG</figcaption>
 			</figure>
 			<SocialIcons variant="icon" class="hero__social" />
 		</div>

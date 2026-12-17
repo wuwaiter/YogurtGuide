@@ -1,6 +1,6 @@
 ---
 brand: "林鳳營"
-productName: "特濃重乳優格（無加糖）"
+productName: "特濃重乳優格 (無加糖)"
 recommendationStars: 0
 energyKcalPer100: 79
 proteinPer100: 5.6

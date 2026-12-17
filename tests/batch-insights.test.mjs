@@ -11,19 +11,19 @@ import {
 } from '../src/lib/batch-insights.mjs';
 
 test('發酵時數取發酵段，不取冷藏段', () => {
-	assert.equal(parseIncubationHours('02:00–12:30（10h30m）；冷藏 12:30–22:00（9h30m）'), 10.5);
+	assert.equal(parseIncubationHours('02:00–12:30 (10h30m)；冷藏 12:30–22:00 (9h30m)'), 10.5);
 	assert.equal(parseIncubationHours('11h'), 11);
-	assert.equal(parseIncubationHours('6h（其後移入冰箱冷藏）'), 6);
+	assert.equal(parseIncubationHours('6h (其後移入冰箱冷藏)'), 6);
 	assert.equal(parseIncubationHours('一整晚'), null);
 });
 
 test('溫度與分數', () => {
 	assert.equal(parseTempC('42'), 42);
-	assert.equal(parseTempC('約 32（微波爐＋熱水碗蒸汽輔助）'), 32);
-	assert.equal(parseTempC('微波爐保溫（未另加熱）'), null);
+	assert.equal(parseTempC('約 32 (微波爐＋熱水碗蒸汽輔助)'), 32);
+	assert.equal(parseTempC('微波爐保溫 (未另加熱)'), null);
 	assert.equal(parseScore10('8/10'), 8);
 	assert.equal(parseScore10('3/5'), 6);
-	assert.equal(parseScore10('4/10（分數越高越酸）'), 4);
+	assert.equal(parseScore10('4/10 (分數越高越酸)'), 4);
 	assert.equal(parseScore10('凝乳完整但略為過頭'), null);
 	assert.equal(formatHours(9.5), '9h30m');
 	assert.equal(formatHours(8), '8h');
@@ -65,7 +65,7 @@ test('菌種整理：失敗不進平均；最好的一次＝凝乳＋酸度最�
 	);
 });
 
-test('成功／失敗：凝乳或酸度 5 分以下一定失敗，其餘看 result', () => {
+test('成功/失敗：凝乳或酸度 5 分以下一定失敗，其餘看 result', () => {
 	const base = { date: '2026-01-01', cultureName: '菌', cultureSource: 'new-powder', incubationTempC: '42', incubationTimeH: '8h', textureType: 'set' };
 	assert.equal(batchMetrics('a', { ...base, resultSet: '5/10', resultAcidity: '9/10', result: 'OK' }).failed, true);
 	assert.equal(batchMetrics('a2', { ...base, resultSet: '9/10', resultAcidity: '5/10', result: 'OK' }).failed, true);

@@ -4,7 +4,7 @@ brandSlug: "yobite"
 productName: "100菌"
 channels: []
 packSize: "1 克 × 10 條"
-contents: "聚葡萄糖、低聚異麥芽糖；活菌 ≥ 100 億 CFU／袋"
+contents: "聚葡萄糖、低聚異麥芽糖；活菌 ≥ 100 億 CFU/袋"
 temperature: "42°C"
 fermentTime: "8–12 小時"
 strains:
@@ -30,7 +30,7 @@ strains:
     code: "R0175、C02、C025、C011、C26、C74"
   - name: "植物乳植桿菌"
     code: "R1012、6595、TWK10、TE42、9025、ZM4、TE32、8847、ZM10、TE22、8547、ZM52、TE52、8036、ZM70、TE62、7575、ZM65、GBW1051"
-strainGap: "菌株照外袋背面的配料表抄錄（2026-10-24 生產批）：12 個菌種，其中 10 種列出編號，合計 100 株；嗜熱亞種與保加利亞亞種沒有編號，包裝寫它們來自歐洲品牌。"
+strainGap: "菌株照外袋背面的配料表抄錄 (2026-10-24 生產批)：12 個菌種，其中 10 種列出編號，合計 100 株；嗜熱亞種與保加利亞亞種沒有編號，包裝寫它們來自歐洲品牌。"
 priceAmount: "16.9"
 priceCurrency: "CNY"
 priceOrigin: "other"
@@ -42,7 +42,7 @@ packImage: "powders/yobite-100.jpg"
 packCaption: "外袋正面"
 packImages:
   - src: "powders/yobite-100-back.jpg"
-    caption: "外袋背面（配料與菌株）"
+    caption: "外袋背面 (配料與菌株)"
 sortOrder: 530
 draft: false
 ---

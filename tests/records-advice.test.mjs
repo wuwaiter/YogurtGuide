@@ -40,7 +40,7 @@ test('菌名比對', () => {
 	assert.ok(!sameCulture('A', 'AB'));
 });
 
-test('依成品微調（酸度是評分，4 分以下偏酸）', () => {
+test('依成品微調 (酸度是評分，4 分以下偏酸)', () => {
 	assert.equal(adjustFromResult(8, { acidity: 3, set: 9 }).hours, 7);
 	assert.equal(adjustFromResult(8, { acidity: 7, set: 4 }).hours, 9);
 	assert.equal(adjustFromResult(8, { acidity: 6, set: 8 }).hours, 8);

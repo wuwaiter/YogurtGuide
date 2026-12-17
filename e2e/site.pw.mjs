@@ -1,10 +1,10 @@
-// 網站（dist/，base /YogurtGuide/）的畫面檢查：手機尺寸（Pixel 7）。
+// 網站 (dist/，base /YogurtGuide/)的畫面檢查：手機尺寸 (Pixel 7)。
 import { expect, test } from '@playwright/test';
 
 const SITE = 'http://localhost:4321/YogurtGuide/';
 const PAGES = ['', 'batches/', 'cultures/species/', 'cultures/', 'powders/', 'market/', 'pairing/', 'methods/', 'glossary/', 'about/', 'privacy/', 'licenses/'];
 
-/** 收集頁面上的 JS 錯誤與 console.error（瀏覽器自動要的 /favicon.ico 不算）。 */
+/** 收集頁面上的 JS 錯誤與 console.error (瀏覽器自動要的 /favicon.ico 不算)。 */
 function watchErrors(page) {
 	const errors = [];
 	page.on('pageerror', (err) => errors.push(err.message));
@@ -29,7 +29,7 @@ for (const path of PAGES) {
 	});
 }
 
-test('批次實驗：手機上表格每格的欄名對得上表頭、OK／NG 標籤都在', async ({ page }) => {
+test('批次實驗：手機上表格每格的欄名對得上表頭、OK/NG 標籤都在', async ({ page }) => {
 	await page.goto(SITE + 'batches/');
 	const table = page.locator('table.stack-table').first();
 	const heads = await table.locator('thead th').allTextContents();
@@ -50,11 +50,11 @@ test('市售優格：包裝圖可以換張、點開全螢幕放大', async ({ pa
 	await expect(pack.locator('[data-pack-count]')).toHaveText(/^1 \/ \d+$/);
 	await pack.locator('[data-pack-next]').click();
 	await expect(pack.locator('[data-pack-count]')).toHaveText(/^2 \/ \d+$/);
-	// 等滑動動畫停下來再點（照片還在移動時點，PhotoSwipe 關閉動畫會對不到縮圖位置）
+	// 等滑動動畫停下來再點 (照片還在移動時點，PhotoSwipe 關閉動畫會對不到縮圖位置)
 	await page.waitForTimeout(600);
 	await pack.locator('.pack-slide.is-active').click();
 	await expect(page.locator('.pswp--open')).toBeVisible();
-	await page.waitForTimeout(500); // 等放大動畫播完（播放中按關閉會被忽略）
+	await page.waitForTimeout(500); // 等放大動畫播完 (播放中按關閉會被忽略)
 	await page.locator('.pswp__button--close').click();
 	await expect(page.locator('.pswp')).toHaveCount(0, { timeout: 10_000 });
 	expect(errors).toEqual([]);

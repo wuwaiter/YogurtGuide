@@ -1,8 +1,8 @@
 ---
-title: "Ayran（土耳其優格飲基底）"
+title: "Ayran (土耳其優格飲基底)"
 titleEn: "Ayran"
 summary: "嗜熱優格路線；凝乳可呈優格狀，常再加水/鹽做成鹹飲。"
-species: "Streptococcus thermophilus + Lactobacillus delbrueckii subsp. bulgaricus（標準優格兩菌；商品配方以包裝為準）"
+species: "Streptococcus thermophilus + Lactobacillus delbrueckii subsp. bulgaricus (標準優格兩菌；商品配方以包裝為準)"
 classificationNote: "傳統食品/優格飲；不是獨立的微生物物種分類"
 temperatureClass: "thermophilic"
 tempRangeC: "40–45"
@@ -14,9 +14,9 @@ sortOrder: 22
 draft: false
 ---
 
-## 概述（Overview）
+## 概述 (Overview)
 
-**Ayran** 是土耳其（及中亞/巴爾幹）經典**鹹味優格飲**：可由優格加水與鹽調製，也可先調整乳的固形物，再用標準優格兩菌發酵。
+**Ayran** 是土耳其 (及中亞/巴爾幹)經典**鹹味優格飲**：可由優格加水與鹽調製，也可先調整乳的固形物，再用標準優格兩菌發酵。
 
 DIY starter 多標 **嗜熱 40–45°C**；商品可能採自訂菌株比例，實作時以包裝標示為準。
 

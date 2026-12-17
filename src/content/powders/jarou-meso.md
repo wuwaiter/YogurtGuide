@@ -20,7 +20,7 @@ strains:
 strainGap: "代號來自較早的開箱文。官網商品頁現在只寫 5 株，沒有重列代號。LLC966 與 LLL970 都被寫成乳脂亞種，其中一個可能標錯，這次沒有包裝可核。"
 priceAmount: "360"
 priceCurrency: "TWD"
-priceUnit: "8包／盒"
+priceUnit: "8包/盒"
 priceOrigin: "official"
 priceAsOf: "2026-10-20"
 priceNote: "官網標價 NT$360，原價 NT$400。蝦皮有標題出現 MESO，但那條標價對到的是別款，不採用。"

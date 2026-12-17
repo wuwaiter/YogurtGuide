@@ -16,7 +16,7 @@ strains:
   - name: "乾酪乳桿菌"
   - name: "鼠李糖乳桿菌"
 priceAsOf: "2026-10-20"
-priceNote: "這次沒有打開淘寶商品頁。其他商城彙整見過約 CN¥7.9–9.89／10 克。"
+priceNote: "這次沒有打開淘寶商品頁。其他商城彙整見過約 CN¥7.9–9.89/10 克。"
 reviewTier: "none"
 review: "這次沒有留言原文。"
 packImage: "powders/chuanxiu-old-7.jpg"

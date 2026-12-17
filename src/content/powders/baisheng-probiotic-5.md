@@ -1,7 +1,7 @@
 ---
 brand: "佰生優"
 brandSlug: "baisheng"
-productName: "益生菌型（5菌）"
+productName: "益生菌型 (5菌)"
 channels: []
 packSize: "1 克 × 10 包"
 contents: "麥芽糊精"

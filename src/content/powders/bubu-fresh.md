@@ -5,7 +5,7 @@ productName: "鮮奶優格菌粉"
 channels:
   - "shopee"
 packSize: "10 包"
-contents: "低蛋白乳清粉、寡糖粉（乳糖、果寡糖、麥芽糊精、半乳寡糖）、酵母蛋白質"
+contents: "低蛋白乳清粉、寡糖粉 (乳糖、果寡糖、麥芽糊精、半乳寡糖)、酵母蛋白質"
 temperature: "41–43°C"
 fermentTime: "冷藏鮮奶直接做 7–8 小時；鮮奶回溫到 40–42°C 再加菌粉 4–5 小時；之後冷藏 24 小時以上"
 strains:

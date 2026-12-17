@@ -11,7 +11,7 @@ nutritionBasis: "100g"
 milkBase: "fresh"
 milkBaseNote: "生乳"
 addedSugar: false
-additives: "無（標示僅生乳＋活性乳酸菌）"
+additives: "無 (標示僅生乳＋活性乳酸菌)"
 cultures: "保加利亞乳桿菌、嗜熱鏈球菌"
 ingredientsLabel: "生乳、活性乳酸菌"
 note: "500 g，保存期限 30 天。"

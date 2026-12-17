@@ -1,7 +1,7 @@
 ---
 brand: "川秀"
 brandSlug: "chuanxiu"
-productName: "酸奶發酵粉40菌（奶酪型）"
+productName: "酸奶發酵粉40菌 (奶酪型)"
 channels:
   - "taobao"
 packSize: "1 克 × 10 小包"

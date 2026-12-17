@@ -1,6 +1,6 @@
 ---
 // 我的紀錄：使用者自己的優格紀錄，只存在這支手機。規格見 md/AppPlan.md「第 2 階段」。
-// 網站版也會產生這頁，但不放導覽、不給搜尋引擎收錄，也不能存（只顯示請用 App）。
+// 網站版也會產生這頁，但不放導覽、不給搜尋引擎收錄，也不能存 (只顯示請用 App)。
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
 import { batchesDocument } from '../../lib/content-api/payloads';
@@ -25,7 +25,7 @@ const market = (await getCollection('marketYogurts', ({ data }) => !data.draft))
 		fermentTime: '',
 	}));
 const catalogJson = JSON.stringify([...powders, ...market]).replace(/</g, '\\u003c');
-// 發酵建議用的站主批次整理（和 app-content/v1/batches.json 同一份）
+// 發酵建議用的站主批次整理 (和 app-content/v1/batches.json 同一份)
 const siteJson = JSON.stringify(await batchesDocument()).replace(/</g, '\\u003c');
 ---
 
@@ -117,7 +117,7 @@ const siteJson = JSON.stringify(await batchesDocument()).replace(/</g, '\\u003c'
 	const esc = (s: unknown) =>
 		String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
-	/** ISO → datetime-local 的值（本機時間）。 */
+	/** ISO → datetime-local 的值 (本機時間)。 */
 	function toLocalInput(iso: string | null) {
 		if (!iso) return '';
 		const d = new Date(iso);
@@ -137,7 +137,7 @@ const siteJson = JSON.stringify(await batchesDocument()).replace(/</g, '\\u003c'
 		r.set == null && r.acidity == null && !r.textureType
 			? ''
 			: [
-					`凝乳 ${r.set ?? '—'}／酸度 ${r.acidity ?? '—'}`,
+					`凝乳 ${r.set ?? '—'}/酸度 ${r.acidity ?? '—'}`,
 					r.textureType ? TEXTURE_TYPES[r.textureType as keyof typeof TEXTURE_TYPES] : '',
 					recordOutcome(r) ?? '',
 				]
@@ -233,7 +233,7 @@ const siteJson = JSON.stringify(await batchesDocument()).replace(/</g, '\\u003c'
 			: kind === 'passage'
 				? parents
 					? `<label class="rec-field">上一代<select name="parentId" required>${parents}</select></label>`
-					: `<p class="rec-banner">還沒有可以傳代的紀錄。先用「菌粉／市售優格」做一次。</p>`
+					: `<p class="rec-banner">還沒有可以傳代的紀錄。先用「菌粉/市售優格」做一次。</p>`
 				: `${
 						parents
 							? `<fieldset class="rec-field"><legend>菌從哪來</legend>
@@ -242,7 +242,7 @@ const siteJson = JSON.stringify(await batchesDocument()).replace(/</g, '\\u003c'
 								<select name="parentId" hidden>${parents}</select></fieldset>`
 							: ''
 					}
-					<label class="rec-field" data-first>菌名${kind === 'starter' ? '（可從菌粉、市售優格清單選，找不到就自己打）' : ''}
+					<label class="rec-field" data-first>菌名${kind === 'starter' ? '(可從菌粉、市售優格清單選，找不到就自己打)' : ''}
 						<input name="cultureName" ${kind === 'starter' ? 'list="rec-catalog-list"' : ''} autocomplete="off" required/>
 					</label>
 					<p class="meta" id="rec-suggest"></p>`;
@@ -260,7 +260,7 @@ const siteJson = JSON.stringify(await batchesDocument()).replace(/</g, '\\u003c'
 					<div class="rec-row">
 						<label class="rec-field">室溫 °C<input type="number" name="ambientTempC" inputmode="decimal" step="0.5"/></label>
 						${k?.needsTemp ? `<label class="rec-field">發酵溫度 °C<input type="number" name="incubationTempC" inputmode="decimal" step="0.5" placeholder="接續上一代可留白"/></label>` : ''}
-						<label class="rec-field">預計發酵（小時）<input type="number" name="plannedHours" inputmode="decimal" step="0.5" min="0.5"/></label>
+						<label class="rec-field">預計發酵 (小時)<input type="number" name="plannedHours" inputmode="decimal" step="0.5" min="0.5"/></label>
 					</div>
 					<p class="meta" id="rec-weather"></p>
 				</fieldset>
@@ -279,7 +279,7 @@ const siteJson = JSON.stringify(await batchesDocument()).replace(/</g, '\\u003c'
 		form.querySelectorAll<HTMLInputElement>('input[name=kind]').forEach((el) =>
 			el.addEventListener('change', () => renderNew(el.value)),
 		);
-		// 第一次／接續上一代切換
+		// 第一次/接續上一代切換
 		form.querySelectorAll<HTMLInputElement>('input[name=from]').forEach((el) =>
 			el.addEventListener('change', () => {
 				const fromParent = el.value === 'parent' && el.checked;
@@ -363,7 +363,7 @@ const siteJson = JSON.stringify(await batchesDocument()).replace(/</g, '\\u003c'
 					const temp = averageTemp(doc, city.id, new Date(), hours);
 					if (temp == null) return;
 					autofill(form.querySelector<HTMLInputElement>('input[name=ambientTempC]'), temp);
-					weatherNote.innerHTML = `室溫依天氣帶入：${esc(city.name)}未來 ${hours} 小時平均 ${temp}°C（室內可能不同，可以改）。<a href="${WEATHER_ATTRIBUTION.url}" target="_blank" rel="noopener noreferrer">${WEATHER_ATTRIBUTION.text}</a>`;
+					weatherNote.innerHTML = `室溫依天氣帶入：${esc(city.name)}未來 ${hours} 小時平均 ${temp}°C (室內可能不同，可以改)。<a href="${WEATHER_ATTRIBUTION.url}" target="_blank" rel="noopener noreferrer">${WEATHER_ATTRIBUTION.text}</a>`;
 					refreshAdvice();
 				};
 				fillFromWeather();
@@ -435,7 +435,7 @@ const siteJson = JSON.stringify(await batchesDocument()).replace(/</g, '\\u003c'
 								{ kind: r.kind, cultureName: r.cultureName, incubationTempC: r.incubationTempC, ambientTempC: r.ambientTempC, ingredients: r.ingredients },
 								{ records, parent, site, pkg: pkgFor(r.source?.name ?? r.cultureName), excludeId: r.id },
 							),
-						).replace('用這個時間', `用這個時間（目前預計 ${r.plannedHours ?? '—'} 小時）`)
+						).replace('用這個時間', `用這個時間 (目前預計 ${r.plannedHours ?? '—'} 小時)`)
 					: ''
 			}
 			<form id="rec-edit" class="rec-form">
@@ -450,7 +450,7 @@ const siteJson = JSON.stringify(await batchesDocument()).replace(/</g, '\\u003c'
 								.join('')}
 						</select>
 					</label>
-					${recordOutcome(r) ? `<p class="meta">目前結果：<strong>${recordOutcome(r)}</strong>（凝乳、酸度都 6 分以上才算成功）</p>` : ''}
+					${recordOutcome(r) ? `<p class="meta">目前結果：<strong>${recordOutcome(r)}</strong> (凝乳、酸度都 6 分以上才算成功)</p>` : ''}
 					<label class="rec-field">心得<textarea name="note" rows="3" placeholder="例：凝乳完整，酸味略明顯，下次少 1 小時">${esc(r.note)}</textarea></label>
 				</fieldset>
 				<details class="rec-more">
@@ -461,12 +461,12 @@ const siteJson = JSON.stringify(await batchesDocument()).replace(/</g, '\\u003c'
 					<div class="rec-row">
 						<label class="rec-field">室溫 °C<input type="number" name="ambientTempC" step="0.5" value="${r.ambientTempC ?? ''}"/></label>
 						${k.needsTemp ? `<label class="rec-field">發酵溫度 °C<input type="number" name="incubationTempC" step="0.5" value="${r.incubationTempC ?? ''}"/></label>` : ''}
-						<label class="rec-field">預計發酵（小時）<input type="number" name="plannedHours" step="0.5" value="${r.plannedHours ?? ''}"/></label>
+						<label class="rec-field">預計發酵 (小時)<input type="number" name="plannedHours" step="0.5" value="${r.plannedHours ?? ''}"/></label>
 					</div>
 					<label class="rec-field">開始發酵<input type="datetime-local" name="fermentStartAt" value="${toLocalInput(r.fermentStartAt)}"/></label>
 					<label class="rec-field">移入冷藏<input type="datetime-local" name="chillStartAt" value="${toLocalInput(r.chillStartAt)}"/></label>
 					<label class="rec-field">完成<input type="datetime-local" name="doneAt" value="${toLocalInput(r.doneAt)}"/></label>
-					<label class="rec-check"><input type="checkbox" name="hidden" ${r.hidden ? 'checked' : ''}/> 隱藏（不顯示在首頁，資料與傳代關係保留）</label>
+					<label class="rec-check"><input type="checkbox" name="hidden" ${r.hidden ? 'checked' : ''}/> 隱藏 (不顯示在首頁，資料與傳代關係保留)</label>
 				</details>
 				<p class="rec-error" role="alert"></p>
 				<p class="rec-actions"><button type="submit" class="rec-btn rec-btn--primary">儲存</button> <span class="meta" id="rec-saved"></span></p>
@@ -520,7 +520,7 @@ const siteJson = JSON.stringify(await batchesDocument()).replace(/</g, '\\u003c'
 		window.scrollTo(0, 0);
 	}
 
-	// 單筆畫面的「用這個時間」：直接改預計時數並存起來（新增畫面另外處理）
+	// 單筆畫面的「用這個時間」：直接改預計時數並存起來 (新增畫面另外處理)
 	root.addEventListener('click', async (e) => {
 		const apply = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-apply-hours]');
 		if (!apply || !location.hash.startsWith('#r/')) return;
@@ -530,7 +530,7 @@ const siteJson = JSON.stringify(await batchesDocument()).replace(/</g, '\\u003c'
 		await route();
 	});
 
-	// 「開始發酵／移入冷藏／完成」按鈕（首頁與單筆共用）
+	// 「開始發酵/移入冷藏/完成」按鈕 (首頁與單筆共用)
 	root.addEventListener('click', async (e) => {
 		const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-advance]');
 		if (!btn) return;
@@ -541,14 +541,14 @@ const siteJson = JSON.stringify(await batchesDocument()).replace(/</g, '\\u003c'
 	});
 
 	window.addEventListener('hashchange', route);
-	// 發酵中的剩餘時間每分鐘更新一次（只在首頁，避免打斷正在填的表單）
+	// 發酵中的剩餘時間每分鐘更新一次 (只在首頁，避免打斷正在填的表單)
 	setInterval(() => {
 		if (!location.hash || location.hash === '#') renderHome();
 	}, 60_000);
 
 	route()
 		.then(() => {
-			// 補排還在發酵中的提醒（例如這版之前就開始發酵的紀錄）。
+			// 補排還在發酵中的提醒 (例如這版之前就開始發酵的紀錄)。
 			for (const r of records) if (r.phase === 'fermenting') syncReminder(r).catch(() => {});
 		})
 		.catch((err) => {

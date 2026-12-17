@@ -14,14 +14,14 @@ sortOrder: 30
 draft: false
 ---
 
-## 概述（Overview）
+## 概述 (Overview)
 
-「希臘優格菌粉」是選購用的風格名。產品意義上的希臘優格多指發酵後**瀝去乳清（straining）** 的結果。
+「希臘優格菌粉」是選購用的風格名。產品意義上的希臘優格多指發酵後**瀝去乳清 (straining)** 的結果。
 
 ## 重要澄清
 
 | 名稱 | 本質 |
 |------|------|
-| Greek yogurt | 多為製程（瀝乳） |
-| Greek-style（希臘式） | 常以增稠劑/奶粉模擬濃稠 |
+| Greek yogurt | 多為製程 (瀝乳) |
+| Greek-style (希臘式) | 常以增稠劑/奶粉模擬濃稠 |
 | Greek yogurt starter | 菌粉風格；不保證成品已是希臘優格 |

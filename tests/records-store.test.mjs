@@ -70,7 +70,7 @@ test('存了能讀回來，同一個 id 存兩次是覆蓋', async () => {
 	assert.equal(await store.get('nope'), undefined);
 });
 
-test('換頁（網頁重新載入）沿用原生端的連線，不重開', async () => {
+test('換頁 (網頁重新載入)沿用原生端的連線，不重開', async () => {
 	const env = fakeNative();
 	await storeFor(env).put({ schemaVersion: 2, id: 'a1' });
 	assert.equal(env.native.created, 1);
@@ -89,7 +89,7 @@ test('網頁版或沒有外掛：丟出「只能在 App 使用」', async () => 
 	await assert.rejects(store.all(), { message: UNAVAILABLE_MESSAGE });
 });
 
-test('資料庫打不開：put 要失敗（頁面據此顯示錯誤），修好後可再試', async () => {
+test('資料庫打不開：put 要失敗 (頁面據此顯示錯誤)，修好後可再試', async () => {
 	const env = fakeNative();
 	env.native.failOpen = true;
 	const store = storeFor(env);
@@ -101,6 +101,6 @@ test('資料庫打不開：put 要失敗（頁面據此顯示錯誤），修好�
 	assert.equal(env.rows.size, 1);
 });
 
-test('資料庫名稱固定（改名等於換一個空資料庫）', () => {
+test('資料庫名稱固定 (改名等於換一個空資料庫)', () => {
 	assert.equal(DB_NAME, 'yogurtguide-records');
 });

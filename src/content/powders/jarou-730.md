@@ -15,7 +15,7 @@ strains:
 strainGap: "官網寫共 12 株。商品頁只公開這兩個代號。"
 priceAmount: "560"
 priceCurrency: "TWD"
-priceUnit: "16包／盒"
+priceUnit: "16包/盒"
 priceOrigin: "shopee"
 priceAsOf: "2026-10-20"
 priceNote: "與官網單盒標價相同。"

@@ -1,5 +1,5 @@
 ---
-title: "Milk Kefir（牛奶克菲爾/雪蓮菌）"
+title: "Milk Kefir (牛奶克菲爾/雪蓮菌)"
 titleEn: "Milk Kefir Grains"
 summary: "以牛奶培養的白色花椰菜狀菌粒；市面也常稱雪蓮菌、西藏靈菇或 Tibetan mushroom。"
 species: "Lactobacillus kefiranofaciens + Lentilactobacillus kefiri + Lactococcus spp. + Leuconostoc spp. + Acetobacter spp. + yeasts"
@@ -15,9 +15,9 @@ sortOrder: 90
 draft: false
 ---
 
-## 概述（Overview）
+## 概述 (Overview)
 
-Milk Kefir 使用的是 **milk kefir grains（牛奶克菲爾菌粒）**。菌粒通常呈乳白至淡黃色、柔韌、像小花椰菜；放入牛奶後，由乳酸菌、醋酸菌與酵母共同完成發酵。
+Milk Kefir 使用的是 **milk kefir grains (牛奶克菲爾菌粒)**。菌粒通常呈乳白至淡黃色、柔韌、像小花椰菜；放入牛奶後，由乳酸菌、醋酸菌與酵母共同完成發酵。
 
 中文市場常見名稱包括：
 
@@ -26,7 +26,7 @@ Milk Kefir 使用的是 **milk kefir grains（牛奶克菲爾菌粒）**。菌�
 - 西藏靈菇、藏靈菇、西藏菇
 - Tibetan mushroom/Tibetan kefir grains
 
-這些中文俗名沒有統一商品標準。**最可靠的判斷方法是看培養基質：要求加入鮮奶、菌粒呈白色花椰菜狀，才是本頁的 Milk Kefir。** 如果說明要求糖水、黑糖、乾果或檸檬，則應歸入 [Water Kefir（水克菲爾）](../water-kefir/)。
+這些中文俗名沒有統一商品標準。**最可靠的判斷方法是看培養基質：要求加入鮮奶、菌粒呈白色花椰菜狀，才是本頁的 Milk Kefir。** 如果說明要求糖水、黑糖、乾果或檸檬，則應歸入 [Water Kefir (水克菲爾)](../water-kefir/)。
 
 ## 市面常見的四種販售形式
 
@@ -44,8 +44,8 @@ Milk Kefir 使用的是 **milk kefir grains（牛奶克菲爾菌粒）**。菌�
 | 地區 | 目前常見/可購得形式 | 實際選購重點 |
 |---|---|---|
 | **美國** | 專門發酵用品商同時販售新鮮或脫水 Milk Kefir Grains、Water Kefir Grains 與粉狀 starter；超市也常見瓶裝 milk kefir | 商品分類成熟，但仍要分清 grains 與 powder；例如 Cultures for Health 將兩種 Kefir 菌粒分開販售 |
-| **德國** | 常用名稱是 **Milchkefirknollen/Kefirknollen**；可買到新鮮 Bio 牛奶菌粒、乾燥菌粒與 starter kit | 不要買成 **Wasserkefirkristalle**；德國商店通常會把 Knollen（牛奶）與 Kristalle（水）分開標示 |
-| **中亞** | 哈薩克、吉爾吉斯等地的超市 Kefir 飲料很普遍；家用市場也有乾燥 bacterial/yeast starter，例如 Казахстан 的 Yolactis、吉爾吉斯的 Latti | 零售品常寫「кефирная закваска」（Kefir starter），不一定是能增殖的「кефирные грибки/зерна」（菌粒）；買前確認是否需要每次開新粉包 |
+| **德國** | 常用名稱是 **Milchkefirknollen/Kefirknollen**；可買到新鮮 Bio 牛奶菌粒、乾燥菌粒與 starter kit | 不要買成 **Wasserkefirkristalle**；德國商店通常會把 Knollen (牛奶)與 Kristalle (水)分開標示 |
+| **中亞** | 哈薩克、吉爾吉斯等地的超市 Kefir 飲料很普遍；家用市場也有乾燥 bacterial/yeast starter，例如 Казахстан 的 Yolactis、吉爾吉斯的 Latti | 零售品常寫「кефирная закваска」 (Kefir starter)，不一定是能增殖的「кефирные грибки/зерна」 (菌粒)；買前確認是否需要每次開新粉包 |
 | **中東—土耳其** | 瓶裝 Kefir、粉狀 Kefir mayası 與乾燥天然 **kefir danesi** 都能在大型通路找到；亦有牛乳、山羊乳產品 | **dane/tanesi** 比較接近菌粒；只寫 **maya/starter** 可能是定義菌株粉包 |
 | **中東—海灣地區** | 阿聯、沙烏地市場以瓶裝 Kefir、進口菌粒與網購 starter 為主；阿聯在 2026 年已有本地乳品公司推出以 Kefir cultures 製造的產品 | 高溫運送會影響活菌粒；優先確認冷鏈、脫水狀態及復甦保證，不要用瓶裝飲料是否「能養出菌粒」判定產品真假 |
 
@@ -113,7 +113,7 @@ Milk Kefir 使用的是 **milk kefir grains（牛奶克菲爾菌粒）**。菌�
 
 如果仍有人能**每 7 天換一次新鮮牛奶**，可以繼續冷藏數週；但頻繁或過久冷藏可能使菌粒變慢、停止增殖或改變成品風味。若完全無法維護，建議改用冷凍保存。
 
-#### 家庭冷凍方式（約 3–6 個月）
+#### 家庭冷凍方式 (約 3–6 個月)
 
 1. 選擇已正常發酵至少數週、沒有污染跡象的健康菌粒。
 2. 濾出菌粒，不必用自來水沖洗。
@@ -140,7 +140,7 @@ Milk Kefir 使用的是 **milk kefir grains（牛奶克菲爾菌粒）**。菌�
 
 單純變得很酸、牛奶分成凝乳與黃色乳清，或菌粒冷藏後暫時變慢，不一定代表污染；先換新鮮牛奶觀察。看到絨毛黴菌或腐敗異味時，不要只移除表面，整罐菌粒與內容物都應丟棄。
 
-## 資料與市場例證（References）
+## 資料與市場例證 (References)
 
 - [Codex CXS 243-2003：Standard for Fermented Milks](https://www.fao.org/input/download/standards/400/CXS_243e.pdf)
 - [Colorado State University Extension：Milk Kefir 與 Water Kefir 使用不同菌粒](https://extension.colostate.edu/resource/understanding-and-making-kefir/)

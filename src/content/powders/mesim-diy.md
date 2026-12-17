@@ -15,7 +15,7 @@ strains:
   - name: "副乾酪乳桿菌"
   - name: "植物乳桿菌"
   - name: "雙歧桿菌"
-strainGap: "原文「胚芽乳桿」寫成植物乳桿菌。「雙歧乳桿菌（雷特氏菌）」沒寫到種，照原文寫成雙歧桿菌。"
+strainGap: "原文「胚芽乳桿」寫成植物乳桿菌。「雙歧乳桿菌 (雷特氏菌)」沒寫到種，照原文寫成雙歧桿菌。"
 priceAmount: "365"
 priceCurrency: "TWD"
 priceUnit: "1盒"

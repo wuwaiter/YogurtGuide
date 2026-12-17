@@ -1,4 +1,4 @@
-// 發酵提醒：呼叫 @capacitor/local-notifications。規則在 reminders.mjs（有測試）。
+// 發酵提醒：呼叫 @capacitor/local-notifications。規則在 reminders.mjs (有測試)。
 // 只在 App 有作用；網站版每個函式都直接略過。外掛用動態 import()，網站頁面不會載入它。
 import { Capacitor } from '@capacitor/core';
 import { SNOOZE_ACTION, actionTypeIdFor, reminderPlan, snoozeAt, snoozeLabel } from './reminders.mjs';
@@ -15,13 +15,13 @@ export async function notifyPermission(): Promise<string> {
 	return (await (await plugin()).checkPermissions()).display;
 }
 
-/** 請求通知權限（Android 13 以上會跳系統視窗；之前拒絕過就不會再跳）。 */
+/** 請求通知權限 (Android 13 以上會跳系統視窗；之前拒絕過就不會再跳)。 */
 export async function requestNotifyPermission(): Promise<string> {
 	if (!native()) return 'unavailable';
 	return (await (await plugin()).requestPermissions()).display;
 }
 
-/** 依紀錄目前的階段排、改、取消提醒。沒有通知權限就不排（不擋存檔）。 */
+/** 依紀錄目前的階段排、改、取消提醒。沒有通知權限就不排 (不擋存檔)。 */
 export async function syncReminder(record: Rec, { ask = false } = {}): Promise<void> {
 	if (!native()) return;
 	const ln = await plugin();
@@ -48,7 +48,7 @@ export async function syncReminder(record: Rec, { ask = false } = {}): Promise<v
 	});
 }
 
-/** 註冊各類型的「延後 N 小時」按鈕（N 取設定值）。設定頁存檔後要再呼叫一次。 */
+/** 註冊各類型的「延後 N 小時」按鈕 (N 取設定值)。設定頁存檔後要再呼叫一次。 */
 export async function registerReminderActions(): Promise<void> {
 	if (!native()) return;
 	const settings = loadSettings();

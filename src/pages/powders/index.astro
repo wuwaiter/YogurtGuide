@@ -56,7 +56,7 @@ function money(data: (typeof powders)[number]['data']) {
 	if (!data.priceAmount || !data.priceCurrency) return '沒有價格資訊';
 	const symbol = data.priceCurrency === 'TWD' ? 'NT$' : 'CN¥';
 	const unit = packUnit(data.priceUnit);
-	const amount = unit ? `${symbol}${data.priceAmount}／${unit}` : `${symbol}${data.priceAmount}`;
+	const amount = unit ? `${symbol}${data.priceAmount}/${unit}` : `${symbol}${data.priceAmount}`;
 	return `${amount} · ${data.priceAsOf}`;
 }
 
@@ -90,7 +90,7 @@ function specLines(data: (typeof powders)[number]['data']) {
 					groups.map((group) => (
 						<li>
 							<a href={`#${group.slug}`}>
-								{group.name}（{group.items.length}）
+								{group.name} ({group.items.length})
 							</a>
 						</li>
 					))

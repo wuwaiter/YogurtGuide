@@ -1,5 +1,5 @@
 ---
-// App 設定：天氣城市、延後提醒的時數、通知權限、重看使用說明。設定存在這支手機（src/lib/settings.mjs）。
+// App 設定：天氣城市、延後提醒的時數、通知權限、重看使用說明。設定存在這支手機 (src/lib/settings.mjs)。
 // 網站版也會產生這頁，但不放連結、不給搜尋引擎收錄。
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SNOOZE_MAX_HOURS, SNOOZE_MIN_HOURS, snoozeKinds } from '../lib/settings.mjs';
@@ -29,14 +29,14 @@ const cityGroups = [
 			</div>
 
 			<form id="set-form" class="set-form">
-				<h2 class="set-h2">所在城市（天氣）</h2>
+				<h2 class="set-h2">所在城市 (天氣)</h2>
 				<p class="meta">
-					新增紀錄時用這個城市的天氣預報帶入室溫（預計發酵這段時間的平均）。只存在這支手機，App 下載全部城市的天氣後在手機上挑，不會把你選的城市傳出去。
+					新增紀錄時用這個城市的天氣預報帶入室溫 (預計發酵這段時間的平均)。只存在這支手機，App 下載全部城市的天氣後在手機上挑，不會把你選的城市傳出去。
 				</p>
 				<label class="set-field">
 					<span>城市</span>
 					<select name="cityId">
-						<option value="">不用天氣（自己填室溫）</option>
+						<option value="">不用天氣 (自己填室溫)</option>
 						{
 							cityGroups.map((group) => (
 								<optgroup label={group.label}>
@@ -49,7 +49,7 @@ const cityGroups = [
 					</select>
 				</label>
 				<p class="meta">
-					<a href={WEATHER_ATTRIBUTION.url} target="_blank" rel="noopener noreferrer">{WEATHER_ATTRIBUTION.text}</a>（NLOD 2.0／CC BY 4.0，經整理）
+					<a href={WEATHER_ATTRIBUTION.url} target="_blank" rel="noopener noreferrer">{WEATHER_ATTRIBUTION.text}</a> (NLOD 2.0/CC BY 4.0，經整理)
 				</p>
 
 				<h2 class="set-h2">發酵提醒</h2>
@@ -57,7 +57,7 @@ const cityGroups = [
 				{
 					kinds.map(({ kind, label, defaultHours }) => (
 						<label class="set-field">
-							<span>{label}：延後幾小時（預設 {defaultHours}）</span>
+							<span>{label}：延後幾小時 (預設 {defaultHours})</span>
 							<input
 								type="number"
 								name={kind}
@@ -92,7 +92,7 @@ const cityGroups = [
 						<dl class="set-version">
 							<dt>App 版本</dt>
 							<dd id="set-app-version">—</dd>
-							<dt>原生版本（nativeBuild）</dt>
+							<dt>原生版本 (nativeBuild)</dt>
 							<dd id="set-native-build">—</dd>
 							<dt>內容版本</dt>
 							<dd id="set-content-version">—</dd>
@@ -109,7 +109,7 @@ const cityGroups = [
 	import { applyTheme, readTheme } from '../lib/theme.mjs';
 	import { cleanSnoozeHours, loadSettings, saveSettings, snoozeKinds } from '../lib/settings.mjs';
 
-	// 外觀：選了就套用（src/lib/theme.mjs），App 的狀態列也跟著換（theme-changed 事件，見 AppDrawer）。
+	// 外觀：選了就套用 (src/lib/theme.mjs)，App 的狀態列也跟著換 (theme-changed 事件，見 AppDrawer)。
 	const themeInputs = [...document.querySelectorAll<HTMLInputElement>('input[name=theme]')];
 	const currentTheme = readTheme();
 	themeInputs.forEach((input) => {
@@ -121,7 +121,7 @@ const cityGroups = [
 	});
 	import { notifyPermission, registerReminderActions, requestNotifyPermission } from '../lib/records/notify';
 
-	// App 版本：原生層（App.getInfo）與目前用的內容版本（Live Update 網頁包的 commit）。只在 App 顯示。
+	// App 版本：原生層 (App.getInfo)與目前用的內容版本 (Live Update 網頁包的 commit)。只在 App 顯示。
 	async function showVersion() {
 		const el = (id: string) => document.getElementById(id);
 		if (!el('set-app-version')) return;
@@ -131,17 +131,17 @@ const cityGroups = [
 		const info = await App.getInfo();
 		el('set-app-version')!.textContent = info.version;
 		el('set-native-build')!.textContent = info.build;
-		// 有換上 Live Update 的網頁包就顯示它的 id（＝commit）；還在用 APK 內建的內容就讀 build.json。
+		// 有換上 Live Update 的網頁包就顯示它的 id (＝commit)；還在用 APK 內建的內容就讀 build.json。
 		const { LiveUpdate } = await import('@capawesome/capacitor-live-update');
 		const current = await LiveUpdate.getCurrentBundle().catch(() => ({ bundleId: null }));
 		const build = await fetch('/build.json', { cache: 'no-store' })
 			.then((r) => (r.ok ? r.json() : null))
 			.catch(() => null);
 		const short = (id: unknown) => String(id).slice(0, 7) + (String(id).endsWith('-dirty') ? '-dirty' : '');
-		// 版本號（md/Version.md）＋ commit，例如「v0.23.0（a1b2c3d）」。
+		// 版本號 (md/Version.md)＋ commit，例如「v0.23.0 (a1b2c3d)」。
 		const id = current.bundleId ?? build?.commit;
 		const parts = [id ? short(id) : '', current.bundleId ? '' : 'APK 內建'].filter(Boolean).join('，');
-		el('set-content-version')!.textContent = build?.version ? `v${build.version}（${parts}）` : parts || '—';
+		el('set-content-version')!.textContent = build?.version ? `v${build.version} (${parts})` : parts || '—';
 	}
 	showVersion().catch(() => {});
 

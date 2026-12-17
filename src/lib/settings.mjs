@@ -1,4 +1,4 @@
-// App 設定（只存在這支手機的 localStorage）。畫面在 src/pages/settings.astro。
+// App 設定 (只存在這支手機的 localStorage)。畫面在 src/pages/settings.astro。
 import { KINDS } from './records/model.mjs';
 import { WEATHER_CITIES } from '../data/weather-cities.mjs';
 
@@ -13,14 +13,14 @@ export function snoozeKinds() {
 		.map(([kind, k]) => ({ kind, label: k.label, defaultHours: k.snoozeHours }));
 }
 
-/** 延後時數只收 0.5–48、以 0.5 為單位；其他值回傳 null（用預設）。 */
+/** 延後時數只收 0.5–48、以 0.5 為單位；其他值回傳 null (用預設)。 */
 export function cleanSnoozeHours(value) {
 	if (value === '' || value == null) return null;
 	const n = Math.round(Number(value) * 2) / 2;
 	return Number.isFinite(n) && n >= SNOOZE_MIN_HOURS && n <= SNOOZE_MAX_HOURS ? n : null;
 }
 
-/** 讀設定（壞掉的 JSON、未知欄位一律忽略）。 */
+/** 讀設定 (壞掉的 JSON、未知欄位一律忽略)。 */
 export function parseSettings(raw) {
 	let data = {};
 	try {

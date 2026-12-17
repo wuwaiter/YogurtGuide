@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { THEME_KEY, applyTheme, effectiveTheme, normalizeTheme } from '../src/lib/theme.mjs';
 
-test('淺色／深色：亂填當跟隨系統；跟隨系統時看系統設定', () => {
+test('淺色/深色：亂填當跟隨系統；跟隨系統時看系統設定', () => {
 	assert.equal(normalizeTheme('dark'), 'dark');
 	assert.equal(normalizeTheme('purple'), 'system');
 	assert.equal(normalizeTheme(null), 'system');

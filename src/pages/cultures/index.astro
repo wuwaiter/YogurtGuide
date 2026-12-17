@@ -10,8 +10,8 @@ const mesophilic = cultures.filter((c) => c.data.temperatureClass === 'mesophili
 const base = import.meta.env.BASE_URL;
 
 const tempLabel: Record<string, string> = {
-	thermophilic: '中高溫（嗜熱菌）',
-	mesophilic: '常溫（中溫菌）',
+	thermophilic: '中高溫 (嗜熱菌)',
+	mesophilic: '常溫 (中溫菌)',
 };
 ---
 
@@ -26,15 +26,15 @@ const tempLabel: Record<string, string> = {
 				<h2 class="record-block__title">1. 依適溫分類<span class="en-sub">By Temperature</span></h2>
 				<ul class="classify-list">
 					<li class="classify-list__row">
-						<span class="classify-list__label">中高溫（嗜熱菌）</span>
+						<span class="classify-list__label">中高溫 (嗜熱菌)</span>
 						<span class="classify-list__body"
-							>Thermophilic · 40–45°C（常 42–43°C） · 約 4–12 h · 較濃稠、典型優格酸香；需定溫</span
+							>Thermophilic · 40–45°C (常 42–43°C) · 約 4–12 h · 較濃稠、典型優格酸香；需定溫</span
 						>
 					</li>
 					<li class="classify-list__row">
-						<span class="classify-list__label">常溫（中溫菌）</span>
+						<span class="classify-list__label">常溫 (中溫菌)</span>
 						<span class="classify-list__body"
-							>Mesophilic · 約 20–30°C（DIY 常 21–25°C） · 約 12–48 h · 較柔清爽，有時可飲；多可室溫靜置</span
+							>Mesophilic · 約 20–30°C (DIY 常 21–25°C) · 約 12–48 h · 較柔清爽，有時可飲；多可室溫靜置</span
 						>
 					</li>
 				</ul>
@@ -44,7 +44,7 @@ const tempLabel: Record<string, string> = {
 				<h2 class="record-block__title">2. 依產品風格名稱分類<span class="en-sub">By Style</span></h2>
 
 
-				<h3 class="section-kicker">中高溫風格（嗜熱菌）</h3>
+				<h3 class="section-kicker">中高溫風格 (嗜熱菌)</h3>
 				<ul class="list list--split">
 					{
 						thermophilic.map(({ id, data }) => (
@@ -65,7 +65,7 @@ const tempLabel: Record<string, string> = {
 					}
 				</ul>
 
-				<h3 class="section-kicker">常溫風格（中溫菌）</h3>
+				<h3 class="section-kicker">常溫風格 (中溫菌)</h3>
 				<ul class="list list--split">
 					{
 						mesophilic.map(({ id, data }) => (
@@ -154,7 +154,7 @@ const tempLabel: Record<string, string> = {
 				<ul>
 					<li>傳代固定接種量、溫度、時間，避免多菌株比例漂移。</li>
 					<li>容器消毒；多種 heirloom 分開存放。</li>
-					<li>需較規律重做以維持活性（常見建議約每週）。</li>
+					<li>需較規律重做以維持活性 (常見建議約每週)。</li>
 					<li>凍乾菌第 1 代常較弱；評比建議用第 2 代起。</li>
 				</ul>
 
