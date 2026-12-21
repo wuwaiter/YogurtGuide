@@ -8,7 +8,7 @@ packSize: "1 克 × 10 包"
 temperature: "42°C"
 fermentTime: "8–12 小時"
 strains: []
-strainGap: "沒有逐株名單。2025-11 有一篇社群文把「50 菌」寫成每克 50 億，菌名不採用。"
+strainGap: "外袋背面的照片只拍到配料表後半段，看得到短雙歧桿菌 (CD12、BBR-154)、兩歧雙歧桿菌 (DB03、DB35)、青春雙歧桿菌 (BQ23、CD65、CD03、BBD-66) 等；前半段被切掉，所以還沒有完整名單。出廠益生菌數 ≥ 10 億 CFU/g。"
 priceAmount: "11.9"
 priceCurrency: "CNY"
 priceOrigin: "taobao"

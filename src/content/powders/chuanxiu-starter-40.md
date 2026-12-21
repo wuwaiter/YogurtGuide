@@ -4,6 +4,7 @@ brandSlug: "chuanxiu"
 productName: "酸奶引子40菌"
 channels: []
 packSize: "2 克 × 30 條"
+temperature: "43°C"
 fermentTime: "8–10 小時，天冷可延到 12 小時"
 strains:
   - name: "副乾酪乳桿菌"
