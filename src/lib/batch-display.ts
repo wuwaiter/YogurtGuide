@@ -1,4 +1,5 @@
 import type { CollectionEntry } from 'astro:content';
+import { formatHours } from './batch-insights.mjs';
 
 type BatchData = CollectionEntry<'batches'>['data'];
 
@@ -27,22 +28,23 @@ export function formatBatchCultureHeadline(batch: {
 	return name;
 }
 
-/** 取出分數前段，例如 `8/10` → `8`、`4/10 (…)` → `4` */
-export function scoreLead(value?: string): string {
-	if (!value?.trim()) return '—';
-	const m = value.trim().match(/^(\d+(?:\.\d+)?)\s*\/\s*\d+/);
-	return m ? m[1] : value.trim();
+type Period = { start?: string; end?: string; minutes: number };
+
+/** 有起訖就寫 `02:00–07:30 (5h30m)`，沒有就只寫 `11h`。 */
+function formatPeriod(p: Period): string {
+	const hours = formatHours(p.minutes / 60);
+	return p.start && p.end ? `${p.start}–${p.end} (${hours})` : hours;
 }
 
-/** 溫度字串正規成 `42°C` */
-export function formatTempC(value: string): string {
-	const m = value.match(/^(\d+(?:\.\d+)?)(.*)$/);
-	if (m && !m[2].startsWith('°')) return `${m[1]}°C${m[2]}`;
-	const approx = value.match(/^(約\s*)(\d+(?:\.\d+)?)(.*)$/);
-	if (approx && !approx[3].startsWith('°')) {
-		return `${approx[1]}${approx[2]}°C${approx[3]}`;
-	}
-	return value.includes('°C') ? value : `${value}°C`;
+/** `02:00–07:30 (5h30m)；冷藏 07:30–23:00 (15h30m)` */
+export function formatBatchTime(batch: { ferment: Period; chill?: Period; timeNote?: string }): string {
+	return [formatPeriod(batch.ferment), batch.chill && `冷藏 ${formatPeriod(batch.chill)}`, batch.timeNote].filter(Boolean).join('；');
+}
+
+/** `42°C`；沒有量溫度的顯示說明文字。 */
+export function formatIncubationTemp(batch: { incubationTempC?: number; incubationTempNote?: string }): string {
+	if (batch.incubationTempC == null) return batch.incubationTempNote ?? '—';
+	return `${batch.incubationTempC}°C${batch.incubationTempNote ? ` (${batch.incubationTempNote})` : ''}`;
 }
 
 /** 批次列表與內容頁共用的菌種顯示格式。 */

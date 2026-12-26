@@ -14,11 +14,18 @@ CREATE TABLE batches (
   title TEXT NOT NULL,
   title_en TEXT,
   date TEXT NOT NULL,
-  ambient_temp_c TEXT,
+  ambient_temp_c REAL,
   peak_heat_c TEXT,
   inoculation_temp_c TEXT,
-  incubation_temp_c TEXT NOT NULL,
-  incubation_time_h TEXT NOT NULL,
+  incubation_temp_c REAL,
+  incubation_temp_note TEXT,
+  ferment_start TEXT,
+  ferment_end TEXT,
+  ferment_minutes INTEGER NOT NULL,
+  chill_start TEXT,
+  chill_end TEXT,
+  chill_minutes INTEGER,
+  time_note TEXT,
   equipment_device TEXT,
   equipment_vessel TEXT,
   equipment_note TEXT,
@@ -29,7 +36,9 @@ CREATE TABLE batches (
   culture_generation INTEGER,
   culture_id TEXT,
   method_id TEXT,
-  result_set TEXT NOT NULL,
+  set_score INTEGER,
+  acidity_score INTEGER,
+  result_set TEXT,
   result TEXT,
   texture_type TEXT,
   result_texture TEXT,
@@ -38,6 +47,7 @@ CREATE TABLE batches (
   result_flavor TEXT,
   result_overall TEXT,
   photo_album_url TEXT,
+  app_record_id TEXT,
   draft INTEGER NOT NULL DEFAULT 0
 );`,
 	batch_ingredients: `
@@ -95,7 +105,7 @@ export function parseBatchMarkdown(text, id) {
 			data[key] = parseJsonish(raw, id, key);
 		} else if (raw === 'true' || raw === 'false') {
 			data[key] = raw === 'true';
-		} else if (/^-?\d+$/.test(raw)) {
+		} else if (/^-?\d+(\.\d+)?$/.test(raw)) {
 			data[key] = Number(raw);
 		} else if (raw.startsWith('"')) {
 			data[key] = JSON.parse(raw);
@@ -109,6 +119,11 @@ export function parseBatchMarkdown(text, id) {
 function textOrNull(value) {
 	if (value == null || value === '') return null;
 	return String(value);
+}
+
+function insertRow(db, table, row) {
+	const columns = Object.keys(row);
+	db.prepare(`INSERT INTO ${table} (${columns.join(', ')}) VALUES (${columns.map(() => '?').join(', ')})`).run(...Object.values(row));
 }
 
 export function readBatchFiles(batchesDir) {
@@ -129,21 +144,6 @@ export function importBatches(databases, batches) {
 	batchDb.exec('BEGIN');
 	ingredientDb.exec('BEGIN');
 	photoDb.exec('BEGIN');
-	const insertBatch = batchDb.prepare(`
-		INSERT INTO batches (
-			id, title, title_en, date, ambient_temp_c, peak_heat_c, inoculation_temp_c,
-			incubation_temp_c, incubation_time_h, equipment_device, equipment_vessel, equipment_note,
-			culture_source, culture_name, culture_origin, culture_amount, culture_generation,
-			culture_id, method_id, result_set, result, texture_type, result_texture, result_acidity, result_whey,
-			result_flavor, result_overall, photo_album_url, draft
-		) VALUES (
-			?, ?, ?, ?, ?, ?, ?,
-			?, ?, ?, ?, ?,
-			?, ?, ?, ?, ?,
-			?, ?, ?, ?, ?, ?, ?, ?,
-			?, ?, ?, ?
-		)
-	`);
 	const insertIngredient = ingredientDb.prepare(`
 		INSERT INTO batch_ingredients (batch_id, position, type, brand, amount, note)
 		VALUES (?, ?, ?, ?, ?, ?)
@@ -154,37 +154,47 @@ export function importBatches(databases, batches) {
 	try {
 		for (const { id, data } of batches) {
 			const equipment = data.equipment ?? {};
-			insertBatch.run(
+			insertRow(batchDb, 'batches', {
 				id,
-				data.title,
-				textOrNull(data.titleEn),
-				data.date,
-				textOrNull(data.ambientTempC),
-				textOrNull(data.peakHeatC),
-				textOrNull(data.inoculationTempC),
-				data.incubationTempC,
-				data.incubationTimeH,
-				textOrNull(equipment.device),
-				textOrNull(equipment.vessel),
-				textOrNull(equipment.note),
-				data.cultureSource,
-				data.cultureName,
-				data.cultureOrigin,
-				textOrNull(data.cultureAmount),
-				data.cultureGeneration ?? null,
-				textOrNull(data.culture),
-				textOrNull(data.method),
-				data.resultSet,
-				textOrNull(data.result),
-				textOrNull(data.textureType),
-				textOrNull(data.resultTexture),
-				textOrNull(data.resultAcidity),
-				textOrNull(data.resultWhey),
-				textOrNull(data.resultFlavor),
-				textOrNull(data.resultOverall),
-				textOrNull(data.photoAlbumUrl),
-				data.draft ? 1 : 0,
-			);
+				title: data.title,
+				title_en: textOrNull(data.titleEn),
+				date: data.date,
+				ambient_temp_c: data.ambientTempC ?? null,
+				peak_heat_c: textOrNull(data.peakHeatC),
+				inoculation_temp_c: textOrNull(data.inoculationTempC),
+				incubation_temp_c: data.incubationTempC ?? null,
+				incubation_temp_note: textOrNull(data.incubationTempNote),
+				ferment_start: textOrNull(data.ferment.start),
+				ferment_end: textOrNull(data.ferment.end),
+				ferment_minutes: data.ferment.minutes,
+				chill_start: textOrNull(data.chill?.start),
+				chill_end: textOrNull(data.chill?.end),
+				chill_minutes: data.chill?.minutes ?? null,
+				time_note: textOrNull(data.timeNote),
+				equipment_device: textOrNull(equipment.device),
+				equipment_vessel: textOrNull(equipment.vessel),
+				equipment_note: textOrNull(equipment.note),
+				culture_source: data.cultureSource,
+				culture_name: data.cultureName,
+				culture_origin: data.cultureOrigin,
+				culture_amount: textOrNull(data.cultureAmount),
+				culture_generation: data.cultureGeneration ?? null,
+				culture_id: textOrNull(data.culture),
+				method_id: textOrNull(data.method),
+				set_score: data.setScore ?? null,
+				acidity_score: data.acidityScore ?? null,
+				result_set: textOrNull(data.resultSet),
+				result: textOrNull(data.result),
+				texture_type: textOrNull(data.textureType),
+				result_texture: textOrNull(data.resultTexture),
+				result_acidity: textOrNull(data.resultAcidity),
+				result_whey: textOrNull(data.resultWhey),
+				result_flavor: textOrNull(data.resultFlavor),
+				result_overall: textOrNull(data.resultOverall),
+				photo_album_url: textOrNull(data.photoAlbumUrl),
+				app_record_id: textOrNull(data.appRecordId),
+				draft: data.draft ? 1 : 0,
+			});
 			for (const [position, item] of (data.ingredients ?? []).entries()) {
 				insertIngredient.run(id, position, item.type, textOrNull(item.brand), item.amount, textOrNull(item.note));
 			}

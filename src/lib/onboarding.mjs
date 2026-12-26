@@ -24,7 +24,7 @@ export const ONBOARDING_PAGES = [
 	{
 		title: '資料在哪',
 		body: [
-			'紀錄只存在這支手機，不會上傳。移除 App 或清除資料就會消失。',
+			'紀錄存在這支手機，移除 App 或清除資料就會消失。到「設定」可以備份到你自己的 Google Drive。',
 			'要發酵時間到的提醒，請允許通知。',
 		],
 		asksNotification: true,

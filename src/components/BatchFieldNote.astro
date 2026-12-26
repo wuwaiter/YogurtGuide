@@ -3,8 +3,7 @@ import type { CollectionEntry } from 'astro:content';
 import {
 	formatBatchCultureHeadline,
 	formatBatchDateDots,
-	formatTempC,
-	scoreLead,
+	formatIncubationTemp,
 } from '../lib/batch-display';
 
 interface Props {
@@ -51,9 +50,9 @@ const cultureValue =
 const facts: { key: string; value: string }[] = [
 	{ key: 'milk', value: milkVolume(d.ingredients) },
 	{ key: 'culture', value: cultureValue },
-	{ key: 'set', value: scoreLead(d.resultSet) },
-	{ key: 'acidity', value: scoreLead(d.resultAcidity) },
-	{ key: 'temperature', value: formatTempC(d.incubationTempC) },
+	{ key: 'set', value: String(d.setScore ?? d.resultSet ?? '—') },
+	{ key: 'acidity', value: String(d.acidityScore ?? d.resultAcidity ?? '—') },
+	{ key: 'temperature', value: formatIncubationTemp(d) },
 ];
 
 const dateDots = formatBatchDateDots(d.date);

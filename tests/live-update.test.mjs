@@ -37,3 +37,9 @@ test('下拉提示文字', () => {
 	assert.equal(pullLabel(40), '下拉檢查更新');
 	assert.equal(pullLabel(80), '放開以檢查更新');
 });
+
+test('App 原生層比線上網頁包新 (先裝 APK、網站還沒部署)：不下載舊的', () => {
+	const latest = { bundleId: 'old', minNativeBuild: 6 };
+	assert.equal(decideUpdate({ ownCommit: 'new-dirty', latest, nativeBuild: '7' }), 'latest');
+	assert.equal(decideUpdate({ ownCommit: 'new-dirty', latest: { ...latest, minNativeBuild: 7 }, nativeBuild: '7' }), 'download');
+});

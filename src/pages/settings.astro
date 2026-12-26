@@ -2,6 +2,7 @@
 // App 設定：天氣城市、延後提醒的時數、通知權限、重看使用說明。設定存在這支手機 (src/lib/settings.mjs)。
 // 網站版也會產生這頁，但不放連結、不給搜尋引擎收錄。
 import BaseLayout from '../layouts/BaseLayout.astro';
+import DriveBackup from '../components/DriveBackup.astro';
 import { SNOOZE_MAX_HOURS, SNOOZE_MIN_HOURS, snoozeKinds } from '../lib/settings.mjs';
 import { WEATHER_CITIES } from '../data/weather-cities.mjs';
 import { WEATHER_ATTRIBUTION } from '../lib/weather.mjs';
@@ -80,6 +81,8 @@ const cityGroups = [
 			<p><span id="set-perm">—</span></p>
 			<p><button type="button" class="set-btn" id="set-perm-btn" hidden>允許通知</button></p>
 
+			{forApp && <DriveBackup />}
+
 			{
 				forApp && (
 					<>
@@ -87,6 +90,12 @@ const cityGroups = [
 						<p>
 							<a href="#" data-open-onboarding>重看第一次開啟的說明</a>
 						</p>
+
+						<details class="set-owner">
+							<summary>站主工具</summary>
+							<label><input type="checkbox" id="set-owner" /> 在紀錄頁顯示「發布到網站」</label>
+							<p class="meta">給 YogurtGuide 站主用：標記的紀錄會從站主自己的 Google Drive 收進網站。其他人打開也不會有作用，紀錄不會公開。</p>
+						</details>
 
 						<h2 class="set-h2">App 版本</h2>
 						<dl class="set-version">
@@ -149,6 +158,13 @@ const cityGroups = [
 	const saved = document.getElementById('set-saved')!;
 	const perm = document.getElementById('set-perm')!;
 	const permBtn = document.getElementById('set-perm-btn') as HTMLButtonElement;
+
+	const owner = document.getElementById('set-owner') as HTMLInputElement | null;
+	if (owner) {
+		owner.checked = loadSettings().owner;
+		owner.closest('details')!.open = owner.checked;
+		owner.addEventListener('change', () => saveSettings({ ...loadSettings(), owner: owner.checked }));
+	}
 
 	const settings = loadSettings();
 	const citySelect = form.querySelector<HTMLSelectElement>('select[name=cityId]')!;
@@ -227,6 +243,17 @@ const cityGroups = [
 	}
 	.set-theme input {
 		accent-color: var(--signal);
+	}
+	.set-owner {
+		margin-top: 1.75rem;
+	}
+	.set-owner summary,
+	.set-owner label {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		min-height: 2.75rem;
+		cursor: pointer;
 	}
 	.set-field {
 		display: grid;

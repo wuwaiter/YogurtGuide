@@ -1,5 +1,34 @@
 # Version History
 
+## v0.29.0 — 2026-12-25
+
+### Changes
+- 新增「發布到網站」與 `npm run batch:pull`：站主在 App 標記做完的紀錄，備份到 Google Drive 後，電腦一個指令就產生批次檔與照片、檢查、開分支與 PR，不必再手寫 Markdown。已經收過的不會重複收。
+- 批次改成結構化欄位 (溫度、發酵與冷藏的起訖與分鐘數、0–10 分數)，39 筆舊批次一次轉完；`batches.json` 內容不變。欄位名寫錯或用舊欄位會建置失敗。
+- 「我的紀錄」多了「器材」欄 (帶上次填的)；凝乳、酸度可以給 0 分，和網站批次一致。
+- 菌粉清單的「川秀 乳酸菌60菌」「川秀 經典老酸奶7菌」對到站主批次的名字，App 的發酵建議用得到站主的紀錄。
+- 規則改變：只新增或修改內容不再升版號。
+
+## v0.28.1 — 2026-12-25
+
+### Changes
+- 修正 App 首頁「打不開本機資料」：關掉 SQLite 外掛的加密功能 (`androidIsEncryption: false`，資料庫本來就沒加密)。開著時外掛一啟動就要讀加密設定檔；移除重裝後，Android 自動備份救回的設定檔沒有金鑰可解，外掛就起不來。`nativeBuild` 7 → 8。
+- 修正 `photos` 表沒有建立：外掛一次只執行一句，兩句建表改成分開送。測試用的假 SQLite 改成和外掛一樣的行為。
+
+## v0.28.0 — 2026-12-22
+
+### Changes
+- App 設定頁新增 Google Drive 備份與還原：紀錄、照片、設定存到使用者自己 Drive 的「YogurtGuide」資料夾，權限只有 `drive.file`。備份會先和 Drive 上的合併，剛重裝的空 App 不會蓋掉舊資料；還原只補不刪。
+- 「我的紀錄」每筆可以加照片 (最多 6 張)，縮小並去掉 EXIF 後存在 SQLite。
+- 新增原生授權外掛 GoogleDriveAuth 與 play-services-auth，`nativeBuild` 6 → 7，要重新安裝 APK。
+- Live Update 不再下載比 App 原生層舊的網頁包：先裝新 APK、網站還沒部署時，舊內容不會蓋掉新畫面。
+- 隱私權頁、授權頁、App 引導改成目前的實際做法；`md/AppPlan.md` 第 3 階段改寫。
+
+## v0.27.0 — 2026-12-22
+
+### Changes
+- 新增 `npm run app:release`：出正式簽章 APK (讀 android/key.properties)。Google 開發者帳號還沒下來，自己和朋友先直接安裝這個 APK；和之後 Play 版用同一把 keystore，從 Play 更新時不必移除重裝，「我的紀錄」不會掉。
+
 ## v0.26.7 — 2026-12-23
 
 ### Changes

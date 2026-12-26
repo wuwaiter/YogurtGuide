@@ -1,6 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { formatBatchCultureLabel, formatBatchDate } from '../lib/batch-display';
+import { formatBatchCultureLabel, formatBatchDate, formatBatchTime, formatIncubationTemp } from '../lib/batch-display';
 import { TEXTURE_TYPES } from '../lib/batch-insights.mjs';
 
 interface Props {
@@ -77,16 +77,6 @@ const equipmentLine = [d.equipment.device, d.equipment.vessel, d.equipment.note]
 	.filter(Boolean)
 	.join('/') || '—';
 
-function formatTemp(value: string): string {
-	const m = value.match(/^(\d+(?:\.\d+)?)(.*)$/);
-	if (m && !m[2].startsWith('°')) return `${m[1]}°C${m[2]}`;
-	const approx = value.match(/^(約\s*)(\d+(?:\.\d+)?)(.*)$/);
-	if (approx && !approx[3].startsWith('°')) {
-		return `${approx[1]}${approx[2]}°C${approx[3]}`;
-	}
-	return value.includes('°C') ? value : `${value}°C`;
-}
-
 function splitOverall(text: string): string[] {
 	return text
 		.split(/(?<=。)/)
@@ -104,11 +94,11 @@ function splitOverall(text: string): string[] {
 		</li>
 		<li class="classify-list__row">
 			<span class="classify-list__label">室溫</span>
-			<span class="classify-list__body">{d.ambientTempC ? formatTemp(d.ambientTempC) : '—'}</span>
+			<span class="classify-list__body">{d.ambientTempC != null ? `${d.ambientTempC}°C` : '—'}</span>
 		</li>
 		<li class="classify-list__row">
 			<span class="classify-list__label">保溫溫度</span>
-			<span class="classify-list__body">{formatTemp(d.incubationTempC)}</span>
+			<span class="classify-list__body">{formatIncubationTemp(d)}</span>
 		</li>
 	</ul>
 </section>
@@ -126,7 +116,7 @@ function splitOverall(text: string): string[] {
 		</li>
 		<li class="classify-list__row">
 			<span class="classify-list__label">發酵時間</span>
-			<span class="classify-list__body">{d.incubationTimeH}</span>
+			<span class="classify-list__body">{formatBatchTime(d)}</span>
 		</li>
 		<li class="classify-list__row">
 			<span class="classify-list__label">發酵設備</span>
@@ -146,13 +136,13 @@ function splitOverall(text: string): string[] {
 		</li>
 		<li class="classify-list__row">
 			<span class="classify-list__label">凝乳</span>
-			<span class="classify-list__body">{d.resultSet}</span>
+			<span class="classify-list__body">{d.setScore != null ? `${d.setScore}/10` : d.resultSet}</span>
 		</li>
 		{
-			d.resultAcidity && (
+			(d.acidityScore != null || d.resultAcidity) && (
 				<li class="classify-list__row">
 					<span class="classify-list__label">酸度</span>
-					<span class="classify-list__body">{d.resultAcidity}</span>
+					<span class="classify-list__body">{d.acidityScore != null ? `${d.acidityScore}/10` : d.resultAcidity}</span>
 				</li>
 			)
 		}

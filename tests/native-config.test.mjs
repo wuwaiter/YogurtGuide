@@ -34,3 +34,9 @@ test('package.json 的每個 Capacitor 外掛都列在授權頁，版本一致',
 		assert.equal(listed, version, `${name} 授權頁寫 ${listed}，package.json 是 ${version}`);
 	}
 });
+
+test('SQLite 外掛的加密要關掉：開著時，重裝 App 後 Android 自動備份救回的加密設定檔解不開，整個外掛會起不來', () => {
+	const { plugins } = JSON.parse(read('capacitor.config.json'));
+	assert.equal(plugins.CapacitorSQLite?.androidIsEncryption, false);
+	assert.match(read('src/lib/records/store.ts'), /createConnection\(DB_NAME, false, 'no-encryption'/);
+});
