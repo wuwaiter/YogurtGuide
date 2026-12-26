@@ -5,6 +5,8 @@
 //   --sync     同步到 android/
 //   --debug    同步後出 debug APK
 //   --bundle   同步後出上架用 AAB（要先有 android/key.properties）
+//   --release  同步後出正式簽章 APK（要先有 android/key.properties），給自己或朋友直接安裝。
+//              和之後 Play 版同一把 keystore，所以之後從 Play 更新不必移除重裝，SQLite 紀錄不會掉。
 //   --publish  把 dist-app 壓成 Live Update 網頁包，放進網站的 dist/app-bundle/（要先跑過網站的 npm run build）
 import { createHash, createPrivateKey, createPublicKey, sign, verify } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -202,17 +204,20 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 
 	if (flags.has('--publish')) publishBundle();
 
-	if (flags.has('--sync') || flags.has('--debug') || flags.has('--bundle')) {
+	if (flags.has('--sync') || flags.has('--debug') || flags.has('--bundle') || flags.has('--release')) {
 		run('npx cap sync android');
 		// Windows 不一定會從目前資料夾找執行檔，所以用完整路徑呼叫 gradlew。
 		const gradlew = `"${join(androidDir, process.platform === 'win32' ? 'gradlew.bat' : 'gradlew')}"`;
 		if (flags.has('--debug')) run(`${gradlew} assembleDebug`, { cwd: androidDir });
-		if (flags.has('--bundle')) {
-			if (!existsSync(join(androidDir, 'key.properties'))) {
-				console.error('[app] 缺 android/key.properties，AAB 無法簽章。範本見 android/key.properties.example。');
-				process.exit(1);
-			}
-			run(`${gradlew} bundleRelease`, { cwd: androidDir });
+		const needsKey = flags.has('--bundle') || flags.has('--release');
+		if (needsKey && !existsSync(join(androidDir, 'key.properties'))) {
+			console.error('[app] 缺 android/key.properties，無法正式簽章。範本見 android/key.properties.example。');
+			process.exit(1);
+		}
+		if (flags.has('--bundle')) run(`${gradlew} bundleRelease`, { cwd: androidDir });
+		if (flags.has('--release')) {
+			run(`${gradlew} assembleRelease`, { cwd: androidDir });
+			console.log(`[app] 正式簽章 APK：${join(androidDir, 'app', 'build', 'outputs', 'apk', 'release', 'app-release.apk')}`);
 		}
 	}
 }

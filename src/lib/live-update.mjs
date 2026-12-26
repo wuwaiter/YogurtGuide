@@ -6,7 +6,8 @@ export const RESUME_CHECK_INTERVAL_MS = 5 * 60 * 1000;
 /**
  * 決定這次檢查要做什麼。
  * - offline：讀不到 latest.json (沒網路等)，不打擾使用者。
- * - latest：正在用的就是最新版。
+ * - latest：正在用的就是最新版；或 App 的原生層比線上網頁包還新 (先裝了新 APK、網站還沒部署)，
+ *   那包是舊的，下載回來會蓋掉新功能的畫面。
  * - needs-store-update：新網頁包需要更新的原生層，要到商店更新 App。
  * - ready：已下載並設為下次使用，只差使用者點提示或重開 App。
  * - set-next：已下載但還沒設為下次使用。
@@ -16,6 +17,7 @@ export function decideUpdate({ ownCommit, latest, nativeBuild, currentBundleId, 
 	if (!latest?.bundleId) return 'offline';
 	if (latest.bundleId === ownCommit || latest.bundleId === currentBundleId) return 'latest';
 	if (Number(nativeBuild) < Number(latest.minNativeBuild)) return 'needs-store-update';
+	if (Number(nativeBuild) > Number(latest.minNativeBuild)) return 'latest';
 	if (nextBundleId === latest.bundleId) return 'ready';
 	if (downloadedIds.includes(latest.bundleId)) return 'set-next';
 	return 'download';

@@ -9,7 +9,7 @@
 | 1 | Capacitor 包網站 + Live Update，產出可上架的 AAB | 大部分完成，缺 keystore、AAB、App 名稱與圖示 |
 | 2 | App 專屬「自製優格紀錄」，資料只存手機 | 規格已定，未開始 |
 | 上架 | 第 2 階段完成後才上 Google Play | 需先申請開發者帳號並跑封閉測試 |
-| 3 | Google Drive 備份（drive.appdata） | 下一版 |
+| 3 | Google Drive 備份（drive.file） | 程式完成，待手機驗證 |
 | 之後 | 傳代線趨勢圖、Kefir 二次發酵、匯出 Markdown | 待排 |
 
 ---
@@ -123,41 +123,37 @@
 ### 不在第一版
 
 - 傳代線趨勢圖（資料格式先預留：評分為數字、代數有關聯）。
-- 匯出 Markdown（站主可用 App 紀錄或維持手寫，兩者皆可）。
-- Google Drive 備份（第 3 階段，格式見下方「第 3 階段」）。
 
 ### 技術選擇（實作時確認）
 
 | 需求 | 預計做法 |
 |---|---|
 | 紀錄資料 | `@capacitor-community/sqlite`（nativeBuild 2 起），只在 App；網站版不能存。移除 App／清除資料都會消失，靠第 3 階段備份 |
-| 照片 | Capacitor Filesystem，存 App 私有空間 |
-| 拍照／選圖 | Capacitor Camera |
+| 照片 | 存 SQLite 的 `photos` 表（nativeBuild 7，不另加外掛） |
+| 選圖 | 網頁內建選檔畫面 |
 | 發酵提醒 | `@capacitor/local-notifications`（nativeBuild 3 起，2026-11-24 實作；規則在 `src/lib/records/reminders.mjs`） |
 
 新增這些原生外掛時，`nativeBuild` 與 `versionCode` 一起加 1；`/licenses/` 補上新套件。
 
 ---
 
-## 第 3 階段：Google Drive 備份
+## 第 3 階段：Google Drive 備份（nativeBuild 8 起）
 
-- 位置：`drive.appdata`（App 專用隱藏資料夾）。只有本 App 讀寫得到；使用者在 Drive 設定只看得到大小、可整份刪除。佔使用者自己的 Drive 空間。
-- 權限只要求 `https://www.googleapis.com/auth/drive.appdata`，送審前確認它在 Google 的分類（預期為非敏感）。
+- 畫面在設定頁（`src/components/DriveBackup.astro`），手動按「備份」「還原」。規則在 `src/lib/records/backup.mjs`，Drive REST 在 `drive.mjs`，原生授權在 `GoogleDriveAuthPlugin.java`。
+- 位置：使用者自己 Drive 的「YogurtGuide」資料夾，看得到。權限只要 `drive.file`（非敏感，App 只能碰自己建立的檔案）。
+  - 2026-12-22 從 `drive.appdata` 改過來：站主要用電腦版 Drive 讀備份來發布批次，隱藏資料夾在電腦上看不到。
+- 內容：`yogurtguide-backup.json`（全部紀錄＋設定）與每張照片一個 `photo_<id>.jpg`。
+  - 2026-12-22 從「直接上傳 .db 檔」改過來：要能合併兩邊的紀錄，照片只傳新增的，也不必多裝檔案外掛。
+- 合併：同一筆留 `updatedAt` 較新的，只有一邊有的都留。剛重裝的空 App 按備份不會蓋掉舊資料。還原只補不刪。
+- 照片先傳、清單最後傳；備份檔壞掉或版本較新時停下，不覆蓋。拿掉的照片移到 Drive 垃圾桶。
+- 照片存在 SQLite 的 `photos` 表（縮到長邊 1600px 的 JPEG，每筆最多 6 張），用網頁選檔，不需要相機權限。
 - 不用 Android 內建自動備份：每 App 上限 25 MB，約 20 筆含照片的紀錄就滿。
-- 資料放哪裡（2026-11-26 決定）：
 
-| 資料 | 存放 | 要不要備份 |
-|---|---|---|
-| 站主的批次紀錄 | `src/content/batches/*.md`（網站內容，經 Live Update 到 App） | 不用，在 GitHub／Cloudflare |
-| 使用者的紀錄 | SQLite（`yogurtguide-records`，`src/lib/records/store.ts`） | **要，只備份這一個資料庫檔** |
-| 設定、看過引導 | WebView 的 localStorage | 不備份 |
-| 天氣 | Cloudflare 的 `/weather.json`，手機只存快取 | 不用，重新下載 |
-| 網頁內容、圖片 | Cloudflare（Live Update） | 不用，重新下載 |
+### Google Cloud 設定（站主做一次）
 
-- 備份格式改成**直接上傳 SQLite 資料庫檔**（取代 2026-10-28 的 `records.json`）：一個檔案、不用另外寫匯出／轉換；還原時下載回來取代本機的資料庫檔，再依資料庫裡的 schema 版本升級。
-- 待決定：
-  - 設定（天氣城市、延後時數）目前在 localStorage，重裝 App 會不見。要一起備份就改存進同一個 SQLite 檔（多一個 settings 表）。
-  - 照片（還沒做）：照片檔不在 SQLite 裡。要嘛照片也上傳（只傳新增的），要嘛照片不備份。
+1. 建專案、啟用 Google Drive API。
+2. OAuth 同意畫面：外部、「測試」狀態，把自己和測試者的帳號加進測試使用者；範圍加 `drive.file`。
+3. 建兩個 **Android** OAuth 用戶端，套件名稱都是 `com.wuwaiter.yogurtguide`，SHA-1 分別填正式版與 debug 版的簽章。程式裡不放用戶端 ID，Google 用套件名稱＋SHA-1 認 App。
 
 ---
 

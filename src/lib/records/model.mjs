@@ -55,11 +55,11 @@ export function localDate(d) {
 	return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
-/** 分數只收 1–10 整數，其他一律當成「沒評」。 */
+/** 分數只收 0–10 整數 (和網站批次一樣，0 是完全失敗)，其他一律當成「沒評」。 */
 export function clampScore(value) {
 	if (value === '' || value == null) return null;
 	const n = Math.round(Number(value));
-	return Number.isFinite(n) && n >= 1 && n <= 10 ? n : null;
+	return Number.isFinite(n) && n >= 0 && n <= 10 ? n : null;
 }
 
 function numOrNull(value) {
@@ -105,6 +105,7 @@ export function createRecord(input, { parent = null, now = new Date() } = {}) {
 		generation: parent ? parent.generation + 1 : 0,
 		startedOn,
 		ingredients: (input.ingredients ?? '').trim(),
+		device: (input.device ?? parent?.device ?? '').trim(),
 		ambientTempC: numOrNull(input.ambientTempC),
 		incubationTempC: KINDS[kind].needsTemp
 			? (numOrNull(input.incubationTempC) ?? parent?.incubationTempC ?? null)
@@ -121,6 +122,9 @@ export function createRecord(input, { parent = null, now = new Date() } = {}) {
 		acidity: null,
 		textureType: null,
 		note: '',
+		photos: [],
+		/** 站主標記「發布到網站」；一般使用者不會看到這個功能 (見 publish.mjs)。 */
+		publish: false,
 		hidden: false,
 	};
 	return base;
@@ -154,6 +158,7 @@ const EDITABLE = [
 	'cultureName',
 	'startedOn',
 	'ingredients',
+	'device',
 	'ambientTempC',
 	'incubationTempC',
 	'plannedHours',
@@ -165,6 +170,7 @@ const EDITABLE = [
 	'textureType',
 	'note',
 	'hidden',
+	'publish',
 ];
 
 export function applyEdit(record, patch, now = new Date()) {
@@ -175,7 +181,7 @@ export function applyEdit(record, patch, now = new Date()) {
 		if (['set', 'acidity'].includes(key)) out[key] = clampScore(v);
 		else if (key === 'textureType') out[key] = Object.hasOwn(TEXTURE_TYPES, v) ? v : null;
 		else if (['ambientTempC', 'incubationTempC', 'plannedHours'].includes(key)) out[key] = numOrNull(v);
-		else if (key === 'hidden') out[key] = Boolean(v);
+		else if (key === 'hidden' || key === 'publish') out[key] = Boolean(v);
 		else if (key.endsWith('At')) out[key] = v ? new Date(v).toISOString() : null;
 		else out[key] = String(v ?? '').trim();
 	}
@@ -183,6 +189,11 @@ export function applyEdit(record, patch, now = new Date()) {
 	if (out.parentId == null && out.generation === 0) out.lineStartedOn = out.startedOn;
 	out.updatedAt = now.toISOString();
 	return out;
+}
+
+/** 換照片清單 (只存 id，照片本身在 store 的 photos 表)。舊紀錄沒有 photos 欄，當成空的。 */
+export function withPhotos(record, ids, now = new Date()) {
+	return { ...record, photos: ids.map((id) => ({ id })), updatedAt: now.toISOString() };
 }
 
 /** 發酵中剩幾分鐘 (負數＝已超過)；不在發酵中回傳 null。 */

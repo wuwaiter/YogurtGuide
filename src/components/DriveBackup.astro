@@ -1,0 +1,97 @@
+---
+// 設定頁的「Google Drive 備份」(只在 App)。規則在 src/lib/records/backup.mjs。
+---
+
+<h2 class="set-h2" id="backup">Google Drive 備份</h2>
+<p class="meta">
+	把紀錄和照片備份到你自己的 Google Drive，存在「YogurtGuide」資料夾。App 只能存取它自己建立的檔案，看不到你雲端硬碟裡的其他東西；YogurtGuide 也收不到你的資料。
+</p>
+<p id="bk-last">—</p>
+<p class="bk-actions">
+	<button type="button" class="bk-btn bk-btn--primary" id="bk-backup">備份到 Google Drive</button>
+	<button type="button" class="bk-btn" id="bk-restore">從 Drive 還原</button>
+</p>
+<p id="bk-status" role="status"></p>
+<p class="meta">還原只會補上手機裡沒有的或較舊的紀錄，不會刪掉現有的。換手機或重裝 App 前，請先備份一次。</p>
+
+<script>
+	import { backupAvailable, backupNow, changedSinceBackup, lastBackup, restoreNow } from '../lib/records/drive-backup';
+
+	const last = document.getElementById('bk-last')!;
+	const status = document.getElementById('bk-status')!;
+	const buttons = [document.getElementById('bk-backup'), document.getElementById('bk-restore')] as HTMLButtonElement[];
+
+	async function showLast() {
+		const info = lastBackup();
+		const changed = await changedSinceBackup().catch(() => 0);
+		const pending = changed ? `有 ${changed} 筆還沒備份。` : '';
+		last.textContent = info
+			? `上次備份：${new Date(info.at).toLocaleString('zh-TW', { hour12: false })}，${info.records} 筆，存到 ${info.account}。${pending}`
+			: `還沒備份過。${pending}`;
+	}
+
+	async function run(work: () => Promise<string>) {
+		buttons.forEach((b) => (b.disabled = true));
+		status.textContent = '連線中…';
+		try {
+			status.textContent = await work();
+		} catch (err) {
+			status.textContent = `沒有完成：${err instanceof Error ? err.message : String(err)}`;
+		}
+		buttons.forEach((b) => (b.disabled = false));
+		await showLast();
+	}
+	const progress = (text: string) => (status.textContent = `${text}…`);
+	const lost = (n: number) => (n ? `有 ${n} 張照片找不到檔案。` : '');
+
+	if (backupAvailable()) {
+		buttons[0].addEventListener('click', () =>
+			run(async () => {
+				const r = await backupNow(progress);
+				const extra = r.onlyOnDrive ? `Drive 上另有 ${r.onlyOnDrive} 筆是這支手機沒有的或較新的，按「從 Drive 還原」可以拿回來。` : '';
+				return `備份完成：${r.records} 筆紀錄，新上傳 ${r.photos} 張照片。${extra}${lost(r.missingPhotos)}`;
+			}),
+		);
+		buttons[1].addEventListener('click', () =>
+			run(async () => {
+				const r = await restoreNow(progress);
+				return r.records || r.photos ? `還原完成：${r.records} 筆紀錄、${r.photos} 張照片。${lost(r.missingPhotos)}` : `手機裡的紀錄已經是最新的。${lost(r.missingPhotos)}`;
+			}),
+		);
+		showLast();
+	} else {
+		buttons.forEach((b) => (b.disabled = true));
+		last.textContent = '請先安裝新版 App 才能備份。';
+	}
+</script>
+
+<style>
+	.set-h2 {
+		font-size: 1.2rem;
+		margin: 1.75rem 0 0.6rem;
+	}
+	.bk-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.6rem;
+	}
+	.bk-btn {
+		border: 1px solid var(--rule);
+		background: var(--surface);
+		color: var(--ink);
+		padding: 0.55rem 0.9rem;
+		font: inherit;
+		cursor: pointer;
+		min-height: 2.75rem;
+	}
+	.bk-btn--primary {
+		background: var(--signal);
+		border-color: var(--signal);
+		color: var(--on-signal);
+		font-weight: 500;
+	}
+	.bk-btn:disabled {
+		opacity: 0.5;
+		cursor: default;
+	}
+</style>

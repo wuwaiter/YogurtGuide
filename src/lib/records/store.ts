@@ -1,9 +1,8 @@
-// 紀錄只存在這支手機的 SQLite 資料庫檔 (App 私有資料夾)，不上傳、不同步。
+// 紀錄與照片存在這支手機的 SQLite 資料庫檔 (App 私有資料夾)；使用者按了備份才會上傳到他自己的 Google Drive。
 // 只有 App (nativeBuild ≥ 2，有 @capacitor-community/sqlite)能存；網站版與打不開時直接丟錯，
 // 頁面要顯示錯誤，不能讓使用者以為存好了。
-// 注意：移除 App 或在系統設定按「清除資料」，資料庫檔會一起消失；真正的保險是之後的 Google Drive 備份
-// (資料都在同一個 .db 檔，備份時上傳這個檔即可)。
-// 頁面只用 recordStore.all/get/put，換存法只改這個檔。測試見 tests/records-store.test.mjs。
+// 注意：移除 App 或在系統設定按「清除資料」，資料庫檔會一起消失；保險是 Google Drive 備份 (backup.mjs)。
+// 頁面只用 recordStore，換存法只改這個檔。照片是 JPEG 的 base64，單張要小於 2 MB (Android 一次讀一列的上限)，見 photos.ts。測試見 tests/records-store.test.mjs。
 import { migrateRecord } from './model.mjs';
 
 export interface StoredRecord {
@@ -50,9 +49,11 @@ async function openDb(sqlite: SqliteConnection): Promise<DbConnection> {
 			? await sqlite.retrieveConnection(DB_NAME, false)
 			: await sqlite.createConnection(DB_NAME, false, 'no-encryption', 1, false);
 	if (!(await db.isDBOpen()).result) await db.open();
+	// 一次只送一句：外掛只在「;換行」拆句，寫在同一行的第二句會被安靜地略過。
 	await db.execute(
 		'CREATE TABLE IF NOT EXISTS records (id TEXT PRIMARY KEY NOT NULL, json TEXT NOT NULL, updatedAt TEXT NOT NULL);',
 	);
+	await db.execute('CREATE TABLE IF NOT EXISTS photos (id TEXT PRIMARY KEY NOT NULL, base64 TEXT NOT NULL);');
 	return db;
 }
 
@@ -81,6 +82,18 @@ export function createRecordStore(deps: StoreDeps) {
 				new Date().toISOString(),
 			]);
 			return record;
+		},
+		photoIds: async () =>
+			(((await (await db()).query('SELECT id FROM photos;')).values ?? []) as { id: string }[]).map((row) => row.id),
+		/** JPEG 的 base64 (不含 data: 開頭)；沒有這張回傳 null。 */
+		getPhoto: async (id: string) =>
+			(((await (await db()).query('SELECT base64 FROM photos WHERE id = ?;', [id])).values ?? []) as { base64: string }[])[0]
+				?.base64 ?? null,
+		putPhoto: async (id: string, base64: string) => {
+			await (await db()).run('INSERT OR REPLACE INTO photos (id, base64) VALUES (?, ?);', [id, base64]);
+		},
+		deletePhoto: async (id: string) => {
+			await (await db()).run('DELETE FROM photos WHERE id = ?;', [id]);
 		},
 	};
 }

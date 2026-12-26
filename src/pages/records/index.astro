@@ -29,7 +29,7 @@ const catalogJson = JSON.stringify([...powders, ...market]).replace(/</g, '\\u00
 const siteJson = JSON.stringify(await batchesDocument()).replace(/</g, '\\u003c');
 ---
 
-<BaseLayout title="我的紀錄" description="記下自己做的每一杯優格：菌、溫度、時間、成品。資料只存在這支手機。" noindex>
+<BaseLayout title="我的紀錄" description="記下自己做的每一杯優格：菌、溫度、時間、成品。資料存在你的手機，可備份到自己的 Google Drive。" noindex>
 	<section class="section">
 		<div class="wrap rec">
 			<h1 class="page-title">我的紀錄<span class="en-sub">My Batches</span></h1>
@@ -70,6 +70,8 @@ const siteJson = JSON.stringify(await batchesDocument()).replace(/</g, '\\u003c'
 	import { recordStore } from '../../lib/records/store';
 	import { fermentAdvice } from '../../lib/records/advice.mjs';
 	import { syncReminder } from '../../lib/records/notify';
+	import { mountPhotos } from '../../lib/records/photos';
+	import { mountPublish } from '../../lib/records/publish-ui';
 	import { loadSettings } from '../../lib/settings.mjs';
 	import { WEATHER_ATTRIBUTION, averageTemp, cityById } from '../../lib/weather.mjs';
 	import { getWeather } from '../../lib/weather-client';
@@ -203,7 +205,7 @@ const siteJson = JSON.stringify(await batchesDocument()).replace(/</g, '\\u003c'
 					? `<p><label class="rec-check"><input type="checkbox" id="rec-show-hidden" ${showHidden ? 'checked' : ''}/> 顯示已隱藏的 ${hiddenCount} 筆</label></p>`
 					: ''
 			}
-			<p class="meta">紀錄只存在這支手機，不會上傳。可以同時有很多筆在發酵，每筆各自提醒。<a href="${import.meta.env.BASE_URL}settings/index.html">提醒設定</a></p>`;
+			<p class="meta">紀錄存在這支手機，移除 App 就會消失，請記得<a href="${import.meta.env.BASE_URL}settings/index.html#backup">備份到你的 Google Drive</a>。可以同時有很多筆在發酵，每筆各自提醒。<a href="${import.meta.env.BASE_URL}settings/index.html">提醒設定</a></p>`;
 		root.querySelector('#rec-show-hidden')?.addEventListener('change', (e) => {
 			showHidden = (e.target as HTMLInputElement).checked;
 			renderHome();
@@ -217,6 +219,9 @@ const siteJson = JSON.stringify(await batchesDocument()).replace(/</g, '\\u003c'
 			.map((r) => `<option value="${esc(r.id)}">${esc(lineName(r))}</option>`)
 			.join('');
 	}
+
+	/** 器材多半每次一樣：先帶上次填的。 */
+	const lastDevice = () => [...records].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).find((r) => r.device)?.device ?? '';
 
 	function renderNew(kind = '') {
 		const k = KINDS[kind as keyof typeof KINDS];
@@ -257,6 +262,7 @@ const siteJson = JSON.stringify(await batchesDocument()).replace(/</g, '\\u003c'
 				<fieldset class="rec-field"><legend>3. 條件</legend>
 					<label class="rec-field">日期<input type="date" name="startedOn" value="${localDate(new Date())}"/></label>
 					<label class="rec-field">食材<textarea name="ingredients" rows="2" placeholder="例：全脂鮮奶 900ml、脫脂奶粉 2 湯匙"></textarea></label>
+					${k?.needsTemp ? `<label class="rec-field">器材<input name="device" autocomplete="off" placeholder="例：優格機、保溫小冰箱" value="${esc(lastDevice())}"/></label>` : ''}
 					<div class="rec-row">
 						<label class="rec-field">室溫 °C<input type="number" name="ambientTempC" inputmode="decimal" step="0.5"/></label>
 						${k?.needsTemp ? `<label class="rec-field">發酵溫度 °C<input type="number" name="incubationTempC" inputmode="decimal" step="0.5" placeholder="接續上一代可留白"/></label>` : ''}
@@ -398,7 +404,7 @@ const siteJson = JSON.stringify(await batchesDocument()).replace(/</g, '\\u003c'
 	function slider(name: string, label: string, value: number | null, help = '') {
 		return `<div class="rec-field rec-score">
 			<span>${label} <output>${value ?? '還沒評'}</output></span>
-			<input type="range" name="${name}" min="1" max="10" step="1" value="${value ?? 5}" data-empty="${value == null ? '1' : ''}"/>
+			<input type="range" name="${name}" min="0" max="10" step="1" value="${value ?? 5}" data-empty="${value == null ? '1' : ''}"/>
 			${help ? `<span class="meta">${help}</span>` : ''}
 		</div>`;
 	}
@@ -458,6 +464,7 @@ const siteJson = JSON.stringify(await batchesDocument()).replace(/</g, '\\u003c'
 					<label class="rec-field">菌名<input name="cultureName" value="${esc(r.cultureName)}" ${r.parentId ? 'readonly' : ''}/></label>
 					<label class="rec-field">日期<input type="date" name="startedOn" value="${esc(r.startedOn)}"/></label>
 					<label class="rec-field">食材<textarea name="ingredients" rows="2">${esc(r.ingredients)}</textarea></label>
+					<label class="rec-field">器材<input name="device" value="${esc(r.device)}"/></label>
 					<div class="rec-row">
 						<label class="rec-field">室溫 °C<input type="number" name="ambientTempC" step="0.5" value="${r.ambientTempC ?? ''}"/></label>
 						${k.needsTemp ? `<label class="rec-field">發酵溫度 °C<input type="number" name="incubationTempC" step="0.5" value="${r.incubationTempC ?? ''}"/></label>` : ''}
@@ -470,7 +477,12 @@ const siteJson = JSON.stringify(await batchesDocument()).replace(/</g, '\\u003c'
 				</details>
 				<p class="rec-error" role="alert"></p>
 				<p class="rec-actions"><button type="submit" class="rec-btn rec-btn--primary">儲存</button> <span class="meta" id="rec-saved"></span></p>
-			</form>`;
+			</form>
+			<section class="rec-photos" aria-label="照片"></section>
+			${loadSettings().owner ? '<section class="rec-photos" id="rec-publish" aria-label="發布到網站"></section>' : ''}`;
+		const publishBox = root.querySelector<HTMLElement>('#rec-publish');
+		if (publishBox) mountPublish(publishBox, () => byId(id)!, save);
+		mountPhotos(root.querySelector<HTMLElement>('.rec-photos')!, () => byId(id)!, save).catch(showError);
 
 		const form = root.querySelector<HTMLFormElement>('#rec-edit')!;
 		form.querySelectorAll<HTMLInputElement>('input[type=range]').forEach((el) =>
@@ -489,6 +501,7 @@ const siteJson = JSON.stringify(await batchesDocument()).replace(/</g, '\\u003c'
 			try {
 				await save(applyEdit(byId(id)!, data));
 				root.querySelector('#rec-saved')!.textContent = '已儲存';
+				if (publishBox) mountPublish(publishBox, () => byId(id)!, save); // 補了分數就可以發布
 			} catch (err) {
 				form.querySelector('.rec-error')!.textContent = (err as Error).message;
 			}
@@ -552,7 +565,7 @@ const siteJson = JSON.stringify(await batchesDocument()).replace(/</g, '\\u003c'
 			for (const r of records) if (r.phase === 'fermenting') syncReminder(r).catch(() => {});
 		})
 		.catch((err) => {
-			root.innerHTML = `<p class="rec-error">打不開本機資料：${esc(err?.message ?? err)}</p>`;
+			root.innerHTML = `<p class="rec-error">打不開本機資料：${esc(err?.message ?? err)}</p><p class="meta">先不要移除 App 或清除資料，紀錄可能還在手機裡。</p>`;
 		});
 </script>
 
@@ -604,6 +617,12 @@ const siteJson = JSON.stringify(await batchesDocument()).replace(/</g, '\\u003c'
 	.rec-advice__list, .rec-advice__tips { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.3rem; font-size: 0.92rem; }
 	.rec-advice__list { color: var(--ink-muted); }
 	.rec-advice__tips .is-warn { color: var(--signal); }
+	.rec-photos { border: 1px solid var(--line); background: var(--surface); padding: 0.8rem; margin-top: 1rem; display: grid; gap: 0.6rem; justify-items: start; }
+	.rec-photos__title { font-size: 1rem; margin: 0; }
+	.rec-photos__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: 0.6rem; width: 100%; }
+	.rec-photos__list:empty { display: none; }
+	.rec-photos__list li { display: grid; gap: 0.4rem; align-content: start; font-size: 0.9rem; }
+	.rec-photos__list img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
 	.rec-error { color: var(--signal); margin: 0; }
 	.rec-error:empty { display: none; }
 	.rec-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin: 0; }

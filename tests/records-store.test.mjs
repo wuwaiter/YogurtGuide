@@ -6,6 +6,13 @@ import { createRecordStore, DB_NAME, UNAVAILABLE_MESSAGE } from '../src/lib/reco
 /** 模擬原生端：連線與資料表在「網頁重新載入」後仍然存在。 */
 function fakeNative() {
 	const rows = new Map();
+	const photos = new Map();
+	const tables = new Set();
+	const needTable = (sql) => {
+		const name = sql.match(/(?:FROM|INTO) (\w+)/)[1];
+		if (!tables.has(name)) throw new Error(`no such table: ${name}`);
+		return name === 'photos' ? photos : rows;
+	};
 	const native = { connections: new Set(), opened: new Set(), created: 0, retrieved: 0, failOpen: false };
 	const connection = (name) => ({
 		async isDBOpen() {
@@ -16,14 +23,22 @@ function fakeNative() {
 			if (native.opened.has(name)) throw new Error('database already open');
 			native.opened.add(name);
 		},
-		async execute() {},
+		// 和真的外掛一樣：只在「;換行」拆句，每一段只執行第一句，後面的安靜略過。
+		async execute(statements) {
+			for (const part of statements.split(';\n')) {
+				const name = part.split(';')[0].match(/CREATE TABLE IF NOT EXISTS (\w+)/)?.[1];
+				if (name) tables.add(name);
+			}
+		},
 		async query(sql, values = []) {
-			const list = [...rows.values()];
+			const list = [...needTable(sql).values()];
 			return { values: sql.includes('WHERE id') ? list.filter((r) => r.id === values[0]) : list };
 		},
-		async run(sql, [id, json, updatedAt]) {
+		async run(sql, [id, value, updatedAt]) {
+			const table = needTable(sql);
+			if (sql.startsWith('DELETE')) return void table.delete(id);
 			assert.match(sql, /INSERT OR REPLACE/);
-			rows.set(id, { id, json, updatedAt });
+			table.set(id, table === photos ? { id, base64: value } : { id, json: value, updatedAt });
 		},
 	});
 	/** 每次網頁載入都會 new 一個 SQLiteConnection；它不知道原生端已有的連線。 */
@@ -103,4 +118,13 @@ test('資料庫打不開：put 要失敗 (頁面據此顯示錯誤)，修好後�
 
 test('資料庫名稱固定 (改名等於換一個空資料庫)', () => {
 	assert.equal(DB_NAME, 'yogurtguide-records');
+});
+
+test('照片存得進去、讀得回來、刪得掉 (photos 表真的有建立)', async () => {
+	const store = storeFor(fakeNative());
+	await store.putPhoto('p1', 'QUJD');
+	assert.deepEqual(await store.photoIds(), ['p1']);
+	assert.equal(await store.getPhoto('p1'), 'QUJD');
+	await store.deletePhoto('p1');
+	assert.equal(await store.getPhoto('p1'), null);
 });

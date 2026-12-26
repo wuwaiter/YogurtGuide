@@ -34,7 +34,8 @@ export function parseSettings(raw) {
 	}
 	// 天氣城市：只收清單裡有的 id；空白＝不用天氣。
 	const cityId = WEATHER_CITIES.some((c) => c.id === data.cityId) ? data.cityId : null;
-	return { snoozeHours, cityId };
+	// 站主工具：打開後紀錄頁才有「發布到網站」。
+	return { snoozeHours, cityId, owner: data.owner === true };
 }
 
 /** 某類型的延後時數；沒有延後按鈕的類型回傳 null。 */

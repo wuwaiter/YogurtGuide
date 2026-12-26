@@ -42,48 +42,69 @@ const ingredientSchema = z.object({
 	note: z.string().optional(),
 });
 
+/** 一段時間：開始與結束的時鐘時間 (HH:MM，可省略)與總分鐘數。 */
+const clock = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
+const periodSchema = z.object({ start: clock.optional(), end: clock.optional(), minutes: z.number().int().positive() }).strict();
+const score = z.number().int().min(0).max(10);
+
 const batches = defineCollection({
 	// id＝檔名 (b_Yogurt_日期)，保留大小寫；預設會轉小寫，和 public/batches/ 的照片資料夾對不上。
 	loader: glob({ base: './src/content/batches', pattern: '**/*.md', generateId: ({ entry }) => entry.replace(/\.md$/, '') }),
-	schema: z.object({
-		title: z.string(),
-		titleEn: z.string().optional(),
-		date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-		ambientTempC: z.string().optional(),
-		peakHeatC: z.string().optional(),
-		inoculationTempC: z.string().optional(),
-		incubationTempC: z.string(),
-		incubationTimeH: z.string(),
-		equipment: z.object({
-			device: z.string().optional(),
-			vessel: z.string().optional(),
-			note: z.string().optional(),
-		}),
-		ingredients: z.array(ingredientSchema).default([]),
-		cultureSource: z.enum(['mother', 'new-powder', 'commercial-yogurt', 'other']),
-		cultureName: z.string(),
-		cultureOrigin: z.string(),
-		cultureAmount: z.string().optional(),
-		cultureGeneration: z.number().int().nonnegative().optional(),
-		culture: reference('cultures').optional(),
-		method: reference('methods').optional(),
-		/** 凝乳評分，滿分 10 (例如 "8/10")；早期批次是文字描述。 */
-		resultSet: z.string(),
-		/** 成功 (OK)或失敗 (NG)。凝乳或酸度 5 分以下一定是 NG (測試會檢查)。NG 不列入平均與最佳。 */
-		result: z.enum(['OK', 'NG']),
-		/** 質地類型：凝固型 (set)、攪拌型 (stirred)、飲用型 (drink)。 */
-		textureType: z.enum(['set', 'stirred', 'drink']),
-		/** 酸度評分，滿分 10、越高越好 (2026-12-04 起；舊的「越高越酸」已換算成 10 − 舊分數)。 */
-		resultAcidity: z.string().optional(),
-		/** 質地的文字描述 (選填)。 */
-		resultTexture: z.string().optional(),
-		resultWhey: z.string().optional(),
-		resultFlavor: z.string().optional(),
-		resultOverall: z.string().optional(),
-		photoAlbumUrl: z.string().url().optional(),
-		photos: z.array(z.string()).default([]),
-		draft: z.boolean().default(false),
-	}),
+	schema: z
+		.object({
+			title: z.string(),
+			titleEn: z.string().optional(),
+			date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+			ambientTempC: z.number().optional(),
+			peakHeatC: z.string().optional(),
+			inoculationTempC: z.string().optional(),
+			/** 保溫溫度；沒有量的寫在 incubationTempNote (例如「微波爐保溫」)，兩個至少要有一個。 */
+			incubationTempC: z.number().optional(),
+			incubationTempNote: z.string().optional(),
+			/** 發酵、冷藏各一段；例如 {"start":"02:00","end":"07:30","minutes":330}。特別情況寫 timeNote。 */
+			ferment: periodSchema,
+			chill: periodSchema.optional(),
+			timeNote: z.string().optional(),
+			equipment: z
+				.object({
+					device: z.string().optional(),
+					vessel: z.string().optional(),
+					note: z.string().optional(),
+				})
+				.default({}),
+			ingredients: z.array(ingredientSchema).default([]),
+			cultureSource: z.enum(['mother', 'new-powder', 'commercial-yogurt', 'other']),
+			cultureName: z.string(),
+			cultureOrigin: z.string(),
+			cultureAmount: z.string().optional(),
+			cultureGeneration: z.number().int().nonnegative().optional(),
+			culture: reference('cultures').optional(),
+			method: reference('methods').optional(),
+			/** 凝乳、酸度評分：0–10 的整數，越高越好 (酸度 2026-12-04 起；舊的「越高越酸」已換算)。 */
+			setScore: score.optional(),
+			acidityScore: score.optional(),
+			/** 只有早期沒打分數的批次用文字描述。凝乳的分數或描述至少要有一個。 */
+			resultSet: z.string().optional(),
+			resultAcidity: z.string().optional(),
+			/** 成功 (OK)或失敗 (NG)。凝乳或酸度 5 分以下一定是 NG (測試會檢查)。NG 不列入平均與最佳。 */
+			result: z.enum(['OK', 'NG']),
+			/** 質地類型：凝固型 (set)、攪拌型 (stirred)、飲用型 (drink)。 */
+			textureType: z.enum(['set', 'stirred', 'drink']),
+			/** 質地的文字描述 (選填)。 */
+			resultTexture: z.string().optional(),
+			resultWhey: z.string().optional(),
+			resultFlavor: z.string().optional(),
+			resultOverall: z.string().optional(),
+			photoAlbumUrl: z.string().url().optional(),
+			photos: z.array(z.string()).default([]),
+			/** 從 App「發布到網站」來的批次：App 紀錄的 id，batch:pull 靠它認出已經收過的。 */
+			appRecordId: z.string().optional(),
+			draft: z.boolean().default(false),
+		})
+		// 欄位名打錯或用了舊欄位 (incubationTimeH…)要報錯，不能安靜地漏掉
+		.strict()
+		.refine((d) => d.incubationTempC !== undefined || d.incubationTempNote, { message: 'incubationTempC 與 incubationTempNote 至少要寫一個' })
+		.refine((d) => d.setScore !== undefined || d.resultSet, { message: '要寫 setScore (0–10)' }),
 });
 
 const additives = defineCollection({

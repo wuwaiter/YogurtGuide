@@ -35,9 +35,10 @@ test('新菌粉批次的欄位、食材、照片都寫得進 SQLite', () => {
 	assert.equal(batch.culture_name, '測試菌粉');
 	assert.equal(batch.culture_source, 'new-powder');
 	assert.equal(batch.culture_generation, null);
-	assert.equal(batch.result_set, '8/10');
+	assert.equal(batch.set_score, 8);
+	assert.equal(batch.ferment_minutes, 480);
 	assert.equal(batch.result_texture, '7/10');
-	assert.equal(batch.result_acidity, '3/10');
+	assert.equal(batch.acidity_score, 3);
 	assert.equal(batch.draft, 0);
 
 	const ingredients = databases.batch_ingredients

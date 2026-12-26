@@ -6,6 +6,9 @@
     "androidScheme": "https"
   },
   "plugins": {
+    "CapacitorSQLite": {
+      "androidIsEncryption": false
+    },
     "LiveUpdate": {
       "readyTimeout": 10000,
       "autoDeleteBundles": true,

@@ -2,9 +2,9 @@
 // 再依溫度、室溫、時間點給環境提示。全部在手機上算，不上傳。每條建議都附依據，讓使用者知道為什麼。
 // 站主資料來自 app-content/v1/batches.json (src/lib/batch-insights.mjs 產生)。
 
+import { cultureKey as key } from '../culture-names.mjs';
 import { KINDS, actualHours, localDate } from './model.mjs';
 
-const key = (s) => String(s ?? '').replace(/\s+/g, '');
 const round05 = (h) => Math.round(h * 2) / 2;
 const clamp = (h, lo, hi) => Math.min(hi, Math.max(lo, h));
 const HOURS_LIMIT = { starter: [4, 14], passage: [4, 14], mother: [4, 24], kefir: [12, 48] };
