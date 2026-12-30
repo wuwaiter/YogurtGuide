@@ -22,7 +22,7 @@ test('App 首頁轉到「我的紀錄」，三條線打開側邊選單 (含設�
 test('App 側邊選單的連結都打得開', async ({ page }) => {
 	await page.goto(`${APP}/records/index.html`);
 	const hrefs = await page.locator('#app-drawer a.drawer__link[href$=".html"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
-	expect(hrefs.length).toBeGreaterThan(5);
+	expect(hrefs.length).toBe(5); // 我的紀錄、開始做、批次實驗、查資料、設定
 	for (const href of hrefs) {
 		const res = await page.request.get(APP + href);
 		expect(res.status(), href).toBe(200);

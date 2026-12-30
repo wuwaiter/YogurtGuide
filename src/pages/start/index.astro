@@ -1,0 +1,219 @@
+---
+// 今晚做一杯：選菌粉、牛奶、器材 → 建議時間、步驟、每 100g 成本。全部在瀏覽器算，不存檔。規則在 src/lib/tonight.mjs。
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import { batchesDocument } from '../../lib/content-api/payloads';
+import { sameCulture } from '../../lib/records/advice.mjs';
+import { COST_DEFAULTS, MILKS, marketPer100, packCount } from '../../lib/tonight.mjs';
+
+const base = import.meta.env.BASE_URL;
+const forApp = process.env.CAP_BUILD === '1';
+const site = await batchesDocument();
+
+const powders = (await getCollection('starterPowders', ({ data }) => !data.draft))
+	.filter(({ data }) => !data.productName.includes('納豆')) // 不是優格菌
+	.sort((a, b) => a.data.sortOrder - b.data.sortOrder)
+	.map(({ id, data }) => {
+		const name = `${data.brand} ${data.productName}`;
+		return {
+			id,
+			name,
+			brand: data.brand,
+			temperature: data.temperature ?? '',
+			fermentTime: data.fermentTime ?? '',
+			priceAmount: data.priceAmount ? Number(data.priceAmount) : null,
+			currency: data.priceCurrency ?? 'TWD',
+			priceAsOf: data.priceAsOf,
+			priceNote: data.priceNote ?? '',
+			packs: packCount(data.packSize),
+			tried: site.cultures.find((c) => c.successCount > 0 && sameCulture(c.cultureName, name))?.batchCount ?? 0,
+		};
+	});
+// 站主做過的排最前面，預設選做過最多次的那一款
+const tried = powders.filter((p) => p.tried).sort((a, b) => b.tried - a.tried);
+const brands = [...new Set(powders.map((p) => p.brand))];
+
+const market = marketPer100(
+	(await getCollection('marketYogurts', ({ data }) => !data.draft)).map(({ id, data }) => ({
+		id,
+		name: `${data.brand} ${data.productName}`,
+		priceAmount: data.priceAmount,
+		priceGrams: data.priceGrams,
+		priceAsOf: data.priceAsOf,
+	})),
+);
+const json = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c');
+---
+
+<BaseLayout title="今晚做一杯" description="選菌粉、牛奶、器材，直接給發酵時間、步驟，以及自製和市售優格每 100g 的價格比較。">
+	<section class="section">
+		<div class="wrap start">
+			<h1 class="page-title">今晚做一杯<span class="en-sub">Start Tonight</span></h1>
+			<noscript><p>這個功能需要開啟 JavaScript。</p></noscript>
+			<form id="start-form" class="start-form">
+				<label class="start-field">
+					<span>1. 菌粉</span>
+					<select name="powder">
+						<optgroup label="站主做過的">
+							{tried.map((p) => <option value={p.id}>{p.name} ({p.tried} 次)</option>)}
+						</optgroup>
+						{
+							brands.map((brand) => {
+								const items = powders.filter((p) => p.brand === brand && !p.tried);
+								return items.length > 0 && <optgroup label={brand}>{items.map((p) => <option value={p.id}>{p.name}</option>)}</optgroup>;
+							})
+						}
+					</select>
+				</label>
+				<div class="start-row">
+					<label class="start-field">
+						<span>2. 牛奶</span>
+						<select name="milk">{Object.entries(MILKS).map(([key, m]) => <option value={key}>{m.label}</option>)}</select>
+					</label>
+					<label class="start-field">
+						<span>份量 (ml)</span>
+						<input type="number" name="milkMl" inputmode="numeric" min="100" max="5000" step="50" value={COST_DEFAULTS.milkMl} />
+					</label>
+				</div>
+				<label class="start-field">
+					<span>3. 器材</span>
+					<select name="device"></select>
+				</label>
+			</form>
+
+			<section id="start-plan" class="start-plan" aria-live="polite"></section>
+
+			<section class="start-cost">
+				<h2>一杯多少錢</h2>
+				<p id="cost-result" class="start-cost__result" aria-live="polite"></p>
+				<p class="meta" id="cost-assume"></p>
+				<div class="table-scroll">
+					<table class="meta-table">
+						<thead><tr><th>每 100g</th><th>NT$</th></tr></thead>
+						<tbody id="cost-rows"></tbody>
+					</table>
+				</div>
+				<details>
+					<summary>改價格</summary>
+					<form id="cost-form" class="start-form">
+						<div class="start-row">
+							<label class="start-field"><span>牛奶一瓶 (NT$)</span><input type="number" name="milkPrice" inputmode="decimal" min="0" step="any" value={COST_DEFAULTS.milkPrice} /></label>
+							<label class="start-field"><span>一瓶幾 ml</span><input type="number" name="milkPackMl" inputmode="numeric" min="0" step="any" value={COST_DEFAULTS.milkPackMl} /></label>
+						</div>
+						<div class="start-row">
+							<label class="start-field"><span>菌粉一盒 (<b id="cost-currency"></b>)</span><input type="number" name="powderPrice" inputmode="decimal" min="0" step="any" /></label>
+							<label class="start-field"><span>一盒幾包</span><input type="number" name="packs" inputmode="numeric" min="0" step="1" /></label>
+							<label class="start-field" id="cost-rate"><span>1 人民幣＝NT$</span><input type="number" name="cnyRate" inputmode="decimal" min="0" step="any" value={COST_DEFAULTS.cnyRate} /></label>
+						</div>
+					</form>
+					<p class="meta" id="cost-note"></p>
+					<p class="meta">
+						牛奶價和匯率是假設值，請改成你買到的價格。沒算電費、運費，也沒瀝乳清；做成希臘優格，成品會變少、單價變高。市售是查到的參考價，會變動。
+					</p>
+				</details>
+			</section>
+			{forApp && <p><a class="hero__btn" href={`${base}records/#new`}>用「我的紀錄」開始計時</a></p>}
+		</div>
+	</section>
+	<script type="application/json" id="start-data" set:html={json({ powders, market, site })} />
+</BaseLayout>
+
+<script>
+	import { DEVICES, costPer100, devicesFor, tonightPlan } from '../../lib/tonight.mjs';
+
+	const data = JSON.parse(document.getElementById('start-data')!.textContent!);
+	const form = document.getElementById('start-form') as HTMLFormElement;
+	const costForm = document.getElementById('cost-form') as HTMLFormElement;
+	const byId = (id: string) => document.getElementById(id)!;
+	const field = (f: HTMLFormElement, name: string) => f.elements.namedItem(name) as HTMLInputElement;
+	const num = (f: HTMLFormElement, name: string) => (field(f, name).value ? Number(field(f, name).value) : NaN);
+	const esc = (s: unknown) =>
+		String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+	const powder = () => data.powders.find((p: any) => p.id === field(form, 'powder').value);
+
+	/** 換菌粉：更新可用器材，帶入這款的價格與包數。 */
+	function onPowder() {
+		const p = powder();
+		const device = field(form, 'device') as unknown as HTMLSelectElement;
+		const before = device.value;
+		const keys = devicesFor(p) as (keyof typeof DEVICES)[];
+		device.innerHTML = keys.map((k) => `<option value="${k}">${esc(DEVICES[k].label)}</option>`).join('');
+		if (keys.includes(before as keyof typeof DEVICES)) device.value = before;
+		field(costForm, 'powderPrice').value = p.priceAmount ?? '';
+		field(costForm, 'packs').value = p.packs ?? '';
+		byId('cost-currency').textContent = p.currency === 'CNY' ? '人民幣' : 'NT$';
+		byId('cost-rate').hidden = p.currency !== 'CNY';
+		byId('cost-note').textContent = p.priceAmount ? `菌粉價是 ${p.priceAsOf} 查到的。${p.priceNote}` : `這款沒有價格資訊。${p.priceNote}`;
+	}
+
+	function render() {
+		const p = powder();
+		const milkMl = num(form, 'milkMl');
+		if (!(milkMl > 0)) {
+			byId('start-plan').innerHTML = '<p>先填牛奶份量。</p>';
+		} else {
+			const plan = tonightPlan({ powder: p, milk: field(form, 'milk').value as any, device: field(form, 'device').value, milkMl }, { site: data.site });
+			byId('start-plan').innerHTML = `
+				<p class="start-plan__main"><strong>${plan.hours}</strong> 小時 · ${plan.tempC == null ? '室溫' : `${plan.tempC}°C`}</p>
+				<p class="meta">${esc(plan.timing)}</p>
+				<ol>${plan.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>
+				<details><summary>為什麼是這個時間</summary><ul>${[...plan.basis, ...plan.tips].map((b) => `<li>${esc(b.text)}</li>`).join('')}</ul></details>`;
+		}
+
+		const cost = costPer100({
+			milkPrice: num(costForm, 'milkPrice'),
+			milkPackMl: num(costForm, 'milkPackMl'),
+			milkMl,
+			powderPrice: num(costForm, 'powderPrice'),
+			packs: num(costForm, 'packs'),
+			currency: p.currency,
+			cnyRate: num(costForm, 'cnyRate'),
+		});
+		const rows = data.market.map((m: any) => ({ name: `${m.name} (${m.priceAsOf})`, per100: m.per100, mine: false }));
+		if (cost.per100 != null) rows.push({ name: '自己做', per100: cost.per100, mine: true });
+		rows.sort((a: any, b: any) => a.per100 - b.per100);
+		byId('cost-rows').innerHTML = rows
+			.map((r: any) => `<tr${r.mine ? ' class="is-mine"' : ''}><td>${esc(r.name)}</td><td>${r.per100.toFixed(1)}</td></tr>`)
+			.join('');
+		byId('cost-assume').textContent = `牛奶先用 NT$${field(costForm, 'milkPrice').value}/${field(costForm, 'milkPackMl').value} ml 算${p.currency === 'CNY' ? `，1 人民幣＝NT$${field(costForm, 'cnyRate').value}` : ''}。和你買的不同，請到下面「改價格」。`;
+		byId('cost-result').innerHTML =
+			cost.per100 == null
+				? '缺價格或包數，打開「改價格」填上就會算。'
+				: `自己做每 100g 約 <strong>NT$${cost.per100.toFixed(1)}</strong>，這批共 NT$${Math.round(cost.total!)} (牛奶 ${Math.round(cost.milk!)}＋菌粉 ${Math.round(cost.powder!)})`;
+	}
+
+	field(form, 'powder').addEventListener('change', onPowder);
+	for (const f of [form, costForm]) {
+		f.addEventListener('input', render);
+		f.addEventListener('change', render);
+		f.addEventListener('submit', (e) => e.preventDefault());
+	}
+	onPowder();
+	render();
+</script>
+
+<style is:global>
+	.start { max-width: 40rem; }
+	.start-form { display: grid; gap: 1rem; }
+	.start-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 0.8rem; }
+	.start-field { display: grid; gap: 0.3rem; min-width: 0; }
+	.start-field[hidden] { display: none; }
+	.start-field > span { font-weight: 500; }
+	.start-field select, .start-field input {
+		font: inherit; width: 100%; min-width: 0; min-height: 2.75rem; padding: 0.5rem;
+		border: 1px solid var(--rule); background: var(--surface); color: var(--ink);
+	}
+	.start-plan { margin: 1.5rem 0 2.5rem; padding: 1rem; background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--signal); }
+	.start-plan p { margin: 0; }
+	.start-plan__main { font-size: 1.2rem; }
+	.start-plan__main strong { font-family: var(--font-mono); font-size: 2.2rem; font-weight: 500; line-height: 1.2; }
+	.start-plan ol { padding-left: 1.3rem; display: grid; gap: 0.5rem; }
+	.start summary { cursor: pointer; min-height: 2.75rem; display: flex; align-items: center; text-decoration: underline; text-underline-offset: 0.2em; }
+	.start-plan ul { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.3rem; color: var(--ink-muted); font-size: 0.95rem; }
+	.start-cost h2 { font-size: 1.3rem; }
+	.start-cost__result strong { font-family: var(--font-mono); }
+	.start-cost .meta-table th { width: auto; }
+	.start-cost .meta-table :is(th, td):last-child { text-align: right; font-family: var(--font-mono); }
+	.start-cost .is-mine td { color: var(--signal); font-weight: 500; }
+	.start-cost details .meta { margin-top: 1rem; }
+</style>

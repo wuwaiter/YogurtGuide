@@ -4,6 +4,7 @@ import BrandMark from '../components/BrandMark.astro';
 import AppLiveUpdate from '../components/AppLiveUpdate.astro';
 import AppOnboarding from '../components/AppOnboarding.astro';
 import AppDrawer from '../components/AppDrawer.astro';
+import { LIBRARY } from '../lib/library.mjs';
 
 interface Props {
 	title?: string;
@@ -27,20 +28,14 @@ const officialPath = (() => {
 	return path;
 })();
 const canonical = new URL(officialPath, officialOrigin).href;
-const isStrainsPage = pathname.includes('/cultures/species');
-const isYogurtTypesPage = pathname.includes('/cultures') && !isStrainsPage;
+// 「查資料」底下的單元：清單在 src/lib/library.mjs，頁首只留三個入口。
+const inLibrary = LIBRARY.some((item) => pathname.includes(`/${item.href.split('/')[0]}/`));
 // 主要頁籤。網站放在頁首；App 放在左上「三條線」打開的側邊選單 (另加設定、使用說明)。
 const navItems = [
 	...(forApp ? [{ label: '我的紀錄', href: `${base}records/`, current: pathname.includes('/records') }] : []),
+	{ label: '開始做', href: `${base}start/`, current: pathname.includes('/start') },
 	{ label: '批次實驗', href: `${base}batches/`, current: pathname.includes('/batches') },
-	{ label: '菌種與菌株', href: `${base}cultures/species/`, current: isStrainsPage },
-	{ label: '優格種類', href: `${base}cultures/`, current: isYogurtTypesPage },
-	{ label: '菌粉', href: `${base}powders/`, current: pathname.includes('/powders') },
-	{ label: '搭配', href: `${base}pairing/`, current: pathname.includes('/pairing') },
-	{ label: '市售優格', href: `${base}market/`, current: pathname.includes('/market') },
-	{ label: '製法', href: `${base}methods/`, current: pathname.includes('/methods') },
-	{ label: '專有名詞', href: `${base}glossary/`, current: pathname.includes('/glossary') },
-	{ label: '關於', href: `${base}about/`, current: pathname.includes('/about') },
+	{ label: '查資料', href: `${base}library/`, current: inLibrary || pathname.includes('/library') },
 ];
 ---
 
@@ -131,6 +126,8 @@ const navItems = [
 				</div>
 			)
 		}
+		{/* 放在 <main> 外面：內頁標題的樣式認 main 的第一個 .section */}
+		{inLibrary && <p class="wrap library-back"><a href={`${base}library/`}>← 查資料</a></p>}
 		<main>
 			<slot />
 		</main>
@@ -140,7 +137,7 @@ const navItems = [
 					<p class="site-footer__note">中文記述 · 專業術語附英文</p>
 					<p class="site-footer__brand">YogurtGuide — Yogurt Process Notes</p>
 					<p class="site-footer__note">
-						<a href={`${base}privacy/`}>隱私權</a> · <a href={`${base}licenses/`}>開放原始碼授權</a>
+						<a href={`${base}about/`}>關於</a> · <a href={`${base}privacy/`}>隱私權</a> · <a href={`${base}licenses/`}>開放原始碼授權</a>
 					</p>
 				</div>
 				<SocialIcons variant="qr" class="site-footer__social" />

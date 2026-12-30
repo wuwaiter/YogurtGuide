@@ -11,6 +11,7 @@ const count = async (name: Parameters<typeof getCollection>[0]) =>
 	(await getCollection(name)).filter((entry) => published(entry as { data: { draft?: boolean } })).length;
 
 const sections = [
+	{ href: 'start/', name: '今晚做一杯', note: `選菌粉、牛奶、器材，直接給時間、步驟與每 100g 成本。` },
 	{ href: 'batches/', name: '批次實驗', note: `${await count('batches')} 筆自己做的優格紀錄：溫度、時間、食材、成品評分與照片。` },
 	{ href: 'cultures/species/', name: '菌種與菌株', note: `常見菌種的適合溫度與特色，以及 ${numberedStrains.length} 株有編號的菌株。` },
 	{ href: 'cultures/', name: '優格種類', note: ` 優格與發酵乳的來源、菌相與製作條件。` },

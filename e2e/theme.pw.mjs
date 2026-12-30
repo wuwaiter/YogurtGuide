@@ -37,10 +37,10 @@ test('配色跟著系統：深色時背景是深的，淺色時是淺的', async
 	expect(bg).toBe(info.project.name === 'dark' ? 'rgb(16, 18, 20)' : 'rgb(246, 247, 248)');
 });
 
-for (const path of ['', 'batches/', 'cultures/species/', 'market/']) {
+for (const path of ['', 'start/', 'library/', 'batches/', 'cultures/species/', 'market/']) {
 	test(`文字對比 /${path}`, async ({ page }) => {
 		await page.goto(SITE + path);
-		const result = await contrasts(page, ['body', '.meta', '.page-lead', '.data-line', '.result-badge.is-ok', '.result-badge.is-ng', '.hero__sub', 'th', '.nav a']);
+		const result = await contrasts(page, ['body', '.meta', '.page-lead', '.data-line', '.result-badge.is-ok', '.result-badge.is-ng', '.hero__sub', 'th', '.nav a', '.hero__btn', '.start-plan ul', '.start-cost .is-mine td']);
 		for (const [sel, ratio] of Object.entries(result)) expect(ratio, `${sel} 對比 ${ratio}`).toBeGreaterThanOrEqual(4.5);
 	});
 }

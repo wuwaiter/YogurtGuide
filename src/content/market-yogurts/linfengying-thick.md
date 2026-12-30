@@ -15,6 +15,9 @@ additives: "乳清蛋白、濃縮牛奶蛋白；乳酸菌欄含蔗糖、麥芽�
 cultures: "嗜熱鏈球菌、保加利亞乳桿菌"
 ingredientsLabel: "水、全脂乳粉、乳清蛋白、濃縮牛奶蛋白、生乳、乳酸菌、蔗糖、麥芽糊精"
 note: "無加糖訴求，但有蛋白濃縮與還原乳，不符 ★ 條件。"
+priceAmount: 89
+priceGrams: 400
+priceAsOf: "2026-07"
 sortOrder: 80
 draft: false
 ---

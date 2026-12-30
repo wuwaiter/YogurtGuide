@@ -15,6 +15,9 @@ additives: "異麥芽寡醣、柑橘果膠 (含蔗糖、洋菜)、洋菜粉"
 cultures: "保加利亞乳桿菌、嗜熱鏈球菌"
 ingredientsLabel: "水、奶粉、異麥芽寡醣、生乳、柑橘果膠 (蔗糖、柑橘果膠、洋菜)、洋菜粉、乳酸菌"
 note: "標榜無加糖，但果膠預混含蔗糖且糖量偏高；屬增稠「希臘式」。"
+priceAmount: 83
+priceGrams: 500
+priceAsOf: "2026-07"
 sortOrder: 100
 draft: false
 ---
