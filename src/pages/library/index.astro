@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { LIBRARY } from '../../lib/library.mjs';
+
+const base = import.meta.env.BASE_URL;
+---
+
+<BaseLayout title="查資料" description="菌粉、市售優格、菌種與菌株、優格種類、製法、搭配與專有名詞。">
+	<section class="section">
+		<div class="wrap">
+			<h1 class="page-title">查資料<span class="en-sub">Library</span></h1>
+			<ul class="list list--split">
+				{
+					LIBRARY.map((item) => (
+						<li>
+							<a class="list-item" href={`${base}${item.href}`}>
+								<h3>{item.name}</h3>
+								<p class="meta">{item.note}</p>
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</div>
+	</section>
+</BaseLayout>

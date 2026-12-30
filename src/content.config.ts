@@ -158,6 +158,10 @@ const marketYogurts = defineCollection({
 	schema: z.object({
 		brand: z.string(),
 		productName: z.string(),
+		// 參考售價 (NT$)、那個價格買到的總公克數、查到的年月。「今晚做一杯」的成本比較用；三個一起寫或都不寫 (測試會檢查)。
+		priceAmount: z.number().positive().optional(),
+		priceGrams: z.number().positive().optional(),
+		priceAsOf: z.string().regex(/^\d{4}-\d{2}$/).optional(),
 		recommendationStars: z.number().int().min(0).max(3).default(0),
 		// 營養標示 (每 100 g 或每 100 ml，見 nutritionBasis)。二、三星依蛋白質、脂肪、碳水或糖判斷。
 		energyKcalPer100: z.number().nonnegative().optional(),

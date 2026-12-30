@@ -20,6 +20,9 @@ packCaption: "正面"
 packImages:
   - src: "market/matthew-premium-back.jpg"
     caption: "背面"
+priceAmount: 156
+priceGrams: 450
+priceAsOf: "2026-07"
 sortOrder: 62
 draft: false
 ---

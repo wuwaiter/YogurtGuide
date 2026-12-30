@@ -2,7 +2,7 @@
 import { expect, test } from '@playwright/test';
 
 const SITE = 'http://localhost:4321/YogurtGuide/';
-const PAGES = ['', 'batches/', 'cultures/species/', 'cultures/', 'powders/', 'market/', 'pairing/', 'methods/', 'glossary/', 'about/', 'privacy/', 'licenses/'];
+const PAGES = ['', 'start/', 'library/', 'batches/', 'cultures/species/', 'cultures/', 'powders/', 'market/', 'pairing/', 'methods/', 'glossary/', 'about/', 'privacy/', 'licenses/'];
 
 /** 收集頁面上的 JS 錯誤與 console.error (瀏覽器自動要的 /favicon.ico 不算)。 */
 function watchErrors(page) {
@@ -28,6 +28,44 @@ for (const path of PAGES) {
 		expect(overflow).toBeLessThanOrEqual(1);
 	});
 }
+
+test('首頁按「今晚做一杯」：選菌粉就有時間、步驟與成本，室溫菌只能放室溫', async ({ page }) => {
+	const errors = watchErrors(page);
+	await page.goto(SITE);
+	await page.getByRole('link', { name: '今晚做一杯' }).click();
+	await expect(page).toHaveURL(/\/start\/$/);
+	const plan = page.locator('#start-plan');
+	await expect(plan.locator('ol li')).toHaveCount(5);
+	await page.locator('[name=powder]').selectOption('yobite-50b');
+	await expect(plan).toContainText('42°C');
+	// 牛奶 100 元/1000ml、菌粉 200 人民幣 ÷ 10 包 × 5 → 每 100g 10 + 100/900*100 = 21.1
+	await page.locator('.start-cost summary').click();
+	for (const [name, value] of [['milkPrice', '100'], ['milkPackMl', '1000'], ['powderPrice', '200'], ['packs', '10'], ['cnyRate', '5']]) {
+		await page.locator(`[name=${name}]`).fill(value);
+	}
+	await expect(page.locator('#cost-result')).toContainText('NT$21.1');
+	await expect(page.locator('#cost-rows .is-mine')).toHaveCount(1);
+	await page.locator('[name=powder]').selectOption('leezen-diy');
+	await expect(page.locator('[name=device] option')).toHaveText(['直接放室溫']);
+	await expect(plan.locator('.start-plan__main')).toContainText('室溫');
+	await page.locator('[name=powder]').selectOption('chuanxiu-16');
+	await expect(page.locator('#cost-result')).toContainText('缺價格或包數');
+	expect(errors).toEqual([]);
+});
+
+test('導覽只有三個，資料頁都從「查資料」進得去、回得來', async ({ page }) => {
+	await page.goto(SITE + 'library/');
+	await expect(page.locator('nav.nav a')).toHaveText(['開始做', '批次實驗', '查資料']);
+	const hrefs = await page.locator('main .list-item').evaluateAll((as) => as.map((a) => a.href));
+	expect(hrefs.length).toBe(7);
+	for (const href of hrefs) {
+		await page.goto(href);
+		await expect(page.locator('nav.nav a[aria-current=page]')).toHaveText('查資料');
+		await expect(page.locator('.library-back a')).toBeVisible();
+		// 標題底線還在 (加了「← 查資料」不能弄掉內頁標題的樣式)
+		expect(await page.locator('.page-title').evaluate((el) => getComputedStyle(el).borderBottomWidth)).not.toBe('0px');
+	}
+});
 
 test('批次實驗：手機上表格每格的欄名對得上表頭、OK/NG 標籤都在', async ({ page }) => {
 	await page.goto(SITE + 'batches/');

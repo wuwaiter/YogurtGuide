@@ -15,6 +15,9 @@ additives: "乳脂、乳清蛋白、牛奶蛋白；乳酸菌欄含玉米澱粉"
 cultures: "嗜熱鏈球菌 Streptococcus thermophilus、保加利亞乳桿菌 Lactobacillus delbrueckii subsp. bulgaricus、鼠李糖乳桿菌 Lactobacillus rhamnosus、胚芽乳桿菌 Lactobacillus plantarum"
 ingredientsLabel: "水、乳粉、鮮乳、乳脂、乳清蛋白、牛奶蛋白、乳酸菌、玉米澱粉"
 note: "含乳脂、乳清蛋白，乳酸菌欄另含玉米澱粉，不符 ★；同品牌「頂級鮮奶優酪」為 ★，勿混為一談。"
+priceAmount: 139
+priceGrams: 500
+priceAsOf: "2026-07"
 sortOrder: 110
 draft: false
 ---
