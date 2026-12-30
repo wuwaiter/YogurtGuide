@@ -61,20 +61,20 @@ export function marketPer100(items) {
 }
 
 /** 時數、依據、提示與步驟。 */
-export function tonightPlan({ powder, milk = 'fresh', device, milkMl }, { site = null, now = new Date() } = {}) {
+export function tonightPlan({ powder, milk = 'fresh', device, milkMl, ambientTempC = null }, { site = null, records = [], now = new Date() } = {}) {
 	const allowed = devicesFor(powder);
 	const deviceKey = allowed.includes(device) ? device : allowed[0];
 	const room = deviceKey === 'room';
 	const tempC = room ? null : DEVICES[deviceKey].fixed ? (suggestedTempC(powder.temperature) ?? DEVICES[deviceKey].tempC) : DEVICES[deviceKey].tempC;
 	const pkgHours = suggestedHours(powder.fermentTime);
 	const advice = fermentAdvice(
-		{ kind: room ? (isKefir(powder) ? 'kefir' : 'mother') : 'starter', cultureName: powder.name, incubationTempC: tempC },
-		{ site, pkg: pkgHours == null ? null : { hours: pkgHours, text: powder.fermentTime }, now },
+		{ kind: room ? (isKefir(powder) ? 'kefir' : 'mother') : 'starter', cultureName: powder.name, incubationTempC: tempC, ambientTempC },
+		{ site, records, pkg: pkgHours == null ? null : { hours: pkgHours, text: powder.fermentTime }, now },
 	);
 	// 「母菌」是紀錄的分類名稱，在這裡說明成室溫菌比較好懂
 	const basis =
 		room && advice.confidence === 'default'
-			? [{ source: 'default', text: `包裝沒有寫時間，先用室溫菌的一般時間 ${advice.hours} 小時` }]
+			? [{ source: 'default', text: `包裝沒有寫時間，先用室溫菌的一般時間 ${advice.hours} 小時` }, ...advice.basis.slice(1)]
 			: advice.basis;
 	const tips = advice.tips.filter((t) => !/填上發酵溫度/.test(t.text));
 	if (deviceKey === 'improvised') tips.push({ level: 'info', text: '沒有機器時溫度會慢慢下降，時間到還沒凝就再保溫 1–2 小時。' });

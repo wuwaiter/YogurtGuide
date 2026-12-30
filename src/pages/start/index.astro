@@ -4,6 +4,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
 import { batchesDocument } from '../../lib/content-api/payloads';
 import { sameCulture } from '../../lib/records/advice.mjs';
+import { WEATHER_CITIES } from '../../data/weather-cities.mjs';
+import { WEATHER_ATTRIBUTION } from '../../lib/weather.mjs';
 import { COST_DEFAULTS, MILKS, marketPer100, packCount } from '../../lib/tonight.mjs';
 
 const base = import.meta.env.BASE_URL;
@@ -42,12 +44,16 @@ const market = marketPer100(
 		priceAsOf: data.priceAsOf,
 	})),
 );
+const cityGroups = [
+	{ label: '台灣', cities: WEATHER_CITIES.filter((c) => c.country === 'TW') },
+	{ label: '美國', cities: WEATHER_CITIES.filter((c) => c.country === 'US') },
+];
 const json = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c');
 ---
 
 <BaseLayout title="今晚做一杯" description="選菌粉、牛奶、器材，直接給發酵時間、步驟，以及自製和市售優格每 100g 的價格比較。">
 	<section class="section">
-		<div class="wrap start">
+		<div class="wrap start" id="start" data-app={forApp ? '1' : undefined}>
 			<h1 class="page-title">今晚做一杯<span class="en-sub">Start Tonight</span></h1>
 			<noscript><p>這個功能需要開啟 JavaScript。</p></noscript>
 			<form id="start-form" class="start-form">
@@ -79,6 +85,20 @@ const json = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c');
 					<span>3. 器材</span>
 					<select name="device"></select>
 				</label>
+				<div class="start-row">
+					<label class="start-field">
+						<span>4. 城市 (帶入室溫)</span>
+						<select name="cityId">
+							<option value="">不用天氣</option>
+							{cityGroups.map((g) => <optgroup label={g.label}>{g.cities.map((c) => <option value={c.id}>{c.name}</option>)}</optgroup>)}
+						</select>
+					</label>
+					<label class="start-field">
+						<span>室溫 (°C)</span>
+						<input type="number" name="ambientTempC" inputmode="decimal" step="0.5" min="-10" max="45" placeholder="可不填" />
+					</label>
+				</div>
+				<p class="meta" id="start-weather" hidden><span></span> <a href={WEATHER_ATTRIBUTION.url} target="_blank" rel="noopener noreferrer">{WEATHER_ATTRIBUTION.text}</a></p>
 			</form>
 
 			<section id="start-plan" class="start-plan" aria-live="polite"></section>
@@ -121,6 +141,10 @@ const json = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c');
 <script>
 	import { DEVICES, costPer100, devicesFor, tonightPlan } from '../../lib/tonight.mjs';
 
+	import { loadSettings, saveSettings } from '../../lib/settings.mjs';
+	import { averageTemp, cityById } from '../../lib/weather.mjs';
+	import { getWeather } from '../../lib/weather-client';
+
 	const data = JSON.parse(document.getElementById('start-data')!.textContent!);
 	const form = document.getElementById('start-form') as HTMLFormElement;
 	const costForm = document.getElementById('cost-form') as HTMLFormElement;
@@ -130,6 +154,16 @@ const json = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c');
 	const esc = (s: unknown) =>
 		String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 	const powder = () => data.powders.find((p: any) => p.id === field(form, 'powder').value);
+
+	/** App 才有：自己的紀錄，建議優先用它。 */
+	let records: any[] = [];
+
+	function currentPlan(milkMl: number, ambientTempC: number | null) {
+		return tonightPlan(
+			{ powder: powder(), milk: field(form, 'milk').value as any, device: field(form, 'device').value, milkMl, ambientTempC },
+			{ site: data.site, records },
+		);
+	}
 
 	/** 換菌粉：更新可用器材，帶入這款的價格與包數。 */
 	function onPowder() {
@@ -152,7 +186,8 @@ const json = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c');
 		if (!(milkMl > 0)) {
 			byId('start-plan').innerHTML = '<p>先填牛奶份量。</p>';
 		} else {
-			const plan = tonightPlan({ powder: p, milk: field(form, 'milk').value as any, device: field(form, 'device').value, milkMl }, { site: data.site });
+			const ambient = num(form, 'ambientTempC');
+			const plan = currentPlan(milkMl, Number.isFinite(ambient) ? ambient : null);
 			byId('start-plan').innerHTML = `
 				<p class="start-plan__main"><strong>${plan.hours}</strong> 小時 · ${plan.tempC == null ? '室溫' : `${plan.tempC}°C`}</p>
 				<p class="meta">${esc(plan.timing)}</p>
@@ -188,8 +223,61 @@ const json = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c');
 		f.addEventListener('change', render);
 		f.addEventListener('submit', (e) => e.preventDefault());
 	}
+
+	// 室溫：選了城市就用天氣預報 (預計發酵這段時間的平均)。自己改過室溫就不再蓋掉，重選城市才會重新帶入。
+	const cityField = field(form, 'cityId');
+	const ambientField = field(form, 'ambientTempC');
+	const weatherNote = byId('start-weather');
+	async function fillAmbient() {
+		const city = cityById(cityField.value);
+		weatherNote.hidden = !city;
+		if (!city) {
+			if (ambientField.dataset.auto) ambientField.value = '';
+			ambientField.dataset.auto = '';
+			render();
+			return;
+		}
+		const text = weatherNote.querySelector('span')!;
+		text.textContent = '讀取天氣中…';
+		const doc = await getWeather();
+		if (cityField.value !== city.id) return; // 等待時又換了城市
+		const temp = doc ? averageTemp(doc, city.id, new Date(), currentPlan(num(form, 'milkMl') || 900, null).hours) : null;
+		if (temp == null) {
+			text.textContent = `拿不到${city.name}的天氣，請自己填室溫。`;
+			return;
+		}
+		text.textContent = `${city.name}接下來平均 ${temp}°C。這是室外溫度，室內不同就自己改。`;
+		if (!ambientField.value || ambientField.dataset.auto) {
+			ambientField.value = String(temp);
+			ambientField.dataset.auto = '1';
+		}
+		render();
+	}
+	ambientField.addEventListener('input', () => (ambientField.dataset.auto = ''));
+	cityField.addEventListener('change', () => {
+		// 和 App 設定頁共用同一個城市，只存在這台裝置
+		try {
+			saveSettings({ ...loadSettings(), cityId: cityField.value || null });
+		} catch {
+			// 存不了 (例如無痕模式)就這次用
+		}
+		ambientField.value = '';
+		fillAmbient();
+	});
+
 	onPowder();
 	render();
+	cityField.value = loadSettings().cityId ?? '';
+	if (cityField.value) fillAmbient();
+	if (byId('start').dataset.app) {
+		import('../../lib/records/store')
+			.then(({ recordStore }) => recordStore.all())
+			.then((all) => {
+				records = all;
+				render();
+			})
+			.catch(() => {}); // 打不開就只用站主批次與包裝；「我的紀錄」會顯示錯誤
+	}
 </script>
 
 <style is:global>

@@ -1,4 +1,4 @@
-// App 端讀天氣：直接讀 Cloudflare 上的 weather.json (不走 Live Update)，存在手機裡，超過 1 小時才重抓。
+// App 與網站「今晚做一杯」讀天氣：直接讀 Cloudflare 上的 weather.json (不走 Live Update)，存在手機裡，超過 1 小時才重抓。
 // 沒網路時用手機裡上次的資料 (24 小時內)。規則在 weather.mjs (有測試)。
 import { WEATHER_URL, weatherFreshness } from './weather.mjs';
 
