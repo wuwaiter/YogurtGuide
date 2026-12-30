@@ -40,7 +40,7 @@ App 的淺色／深色選擇在 `src/lib/theme.mjs`（存 localStorage，套在 
 
 菌粉頁不放店名與連結。沒有評價寫「沒有評價資訊」，沒有菌種寫「沒有菌種資訊」。價格只留金額、幣別、單位、日期。
 
-市售優格的參考價寫 `priceAmount` (NT$)、`priceGrams`、`priceAsOf` (`YYYY-MM`)，三個一起寫或都不寫，只給「今晚做一杯」的成本比較用。「今晚做一杯」的規則在 `src/lib/tonight.mjs`；「查資料」的單元清單在 `src/lib/library.mjs`。
+市售優格的參考價寫 `priceAmount` (NT$)、`priceGrams`、`priceAsOf` (`YYYY-MM`)，三個一起寫或都不寫，只給「今晚做一杯」的成本比較用。「今晚做一杯」的規則在 `src/lib/tonight.mjs`；發酵時數的建議在 `src/lib/records/advice.mjs`，從條件接近的紀錄推算最佳時間在 `src/lib/records/best-time.mjs`；「查資料」的單元清單在 `src/lib/library.mjs`。
 
 隔夜燕麥的份量不明時 `amount`、`unit` 都不寫；寫了 `amount` 就要有 `unit`，範圍用 `amountMax`。單位只能是 `g`、`ml`、`顆`、`湯匙`。寫錯 `npm run build` 會失敗。
 

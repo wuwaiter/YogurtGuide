@@ -66,6 +66,18 @@ test('室溫菌：只能放室溫，不套用優格機的 14 小時上限', () =
 	assert.equal(tonightPlan({ powder: { name: '佰生優 開菲爾', temperature: '常溫，可以不用優格機' }, milkMl: 900 }).hours, 24);
 });
 
+test('室溫與自己的紀錄會影響建議', () => {
+	const rec = (id, h, over) => ({
+		id, phase: 'done', kind: 'starter', cultureName: '優比特 500億', startedOn: '2026-12-01', incubationTempC: 42, ambientTempC: 21,
+		fermentStartAt: '2026-12-01T00:00:00Z', chillStartAt: new Date(Date.parse('2026-12-01T00:00:00Z') + h * 3_600_000).toISOString(), set: 8, acidity: 8, ...over,
+	});
+	const input = { powder: thermo, device: 'machine', milkMl: 900 };
+	assert.equal(tonightPlan({ ...input, ambientTempC: 18 }).hours, 5); // 包裝 4 + 天冷 1
+	const plan = tonightPlan({ ...input, ambientTempC: 20 }, { records: [rec('a', 7), rec('b', 8)] });
+	assert.equal(plan.hours, 7.5);
+	assert.equal(plan.confidence, 'mine');
+});
+
 test('市售優格的參考價：金額、公克、月份三個要一起寫', () => {
 	const dir = new URL('../src/content/market-yogurts/', import.meta.url);
 	let priced = 0;

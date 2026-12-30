@@ -3,7 +3,11 @@
 // 站主資料來自 app-content/v1/batches.json (src/lib/batch-insights.mjs 產生)。
 
 import { cultureKey as key } from '../culture-names.mjs';
+import { NEAR_AMBIENT_C, bestTime } from './best-time.mjs';
 import { KINDS, actualHours, localDate } from './model.mjs';
+
+/** 優格機、保溫箱在這個室溫以下，多半要更久才凝。 */
+export const COLD_ROOM_C = 20;
 
 const round05 = (h) => Math.round(h * 2) / 2;
 const clamp = (h, lo, hi) => Math.min(hi, Math.max(lo, h));
@@ -56,17 +60,34 @@ export function fermentAdvice(draft, ctx = {}) {
 	const name = parent?.cultureName ?? draft.cultureName ?? '';
 	const basis = [];
 	let hours = null;
+	// 時數已經是從條件接近的紀錄推出來的，後面就不再加溫度、室溫的修正 (避免重複加)
+	let fromNear = false;
+	// 採用的那筆紀錄當時的室溫：和這次接近，就不用再加天冷的時間
+	let usedAmbient = null;
+	const target = {
+		tempC: KINDS[kind].needsTemp ? (draft.incubationTempC ?? parent?.incubationTempC ?? null) : null,
+		ambientTempC: draft.ambientTempC ?? null,
+	};
 
-	// 1. 自己做過的同一種菌：挑結果最好的一次
-	const mine = records
-		.filter((r) => r.id !== excludeId && r.phase === 'done' && sameCulture(r.cultureName, name) && actualHours(r) != null)
+	// 1. 自己做過的同一種菌：條件接近的有 2 筆以上就推算，不夠就挑結果最好的一次
+	const same = records.filter((r) => r.id !== excludeId && r.phase === 'done' && sameCulture(r.cultureName, name) && actualHours(r) != null);
+	const mineBest = bestTime(
+		same.map((r) => ({ hours: actualHours(r), set: r.set, acidity: r.acidity, tempC: r.incubationTempC, ambientTempC: r.ambientTempC })),
+		target,
+	);
+	const mine = same
 		.map((r) => ({ r, score: resultScore(r) }))
 		.filter((x) => x.score != null)
 		.sort((a, b) => b.score - a.score || b.r.startedOn.localeCompare(a.r.startedOn));
-	if (mine.length) {
+	if (mineBest) {
+		hours = mineBest.hours;
+		fromNear = true;
+		basis.push(...mineBest.notes.map((text) => ({ source: 'mine', text: `你的紀錄：${text}` })));
+	} else if (mine.length) {
 		const best = mine[0].r;
 		const adj = adjustFromResult(actualHours(best), best);
 		hours = adj.hours;
+		usedAmbient = best.ambientTempC ?? null;
 		basis.push({ source: 'mine', text: `你 ${fmtDate(best.startedOn)} 做同一種菌發酵 ${actualHours(best)} 小時 (凝乳 ${best.set}、酸度 ${best.acidity ?? '—'})：${adj.why}` });
 		if (mine.length > 1) basis.push({ source: 'mine', text: `共比較了你 ${mine.length} 次同菌紀錄，取結果最好的一次` });
 	}
@@ -77,17 +98,30 @@ export function fermentAdvice(draft, ctx = {}) {
 		if (h != null) {
 			const adj = parent.phase === 'done' ? adjustFromResult(h, parent) : { hours: h, why: '上一代還沒評分，先照它的時間' };
 			hours = adj.hours;
+			usedAmbient = parent.ambientTempC ?? null;
 			basis.push({ source: 'parent', text: `上一代發酵 ${h} 小時：${adj.why}` });
 		}
 	}
 
-	// 3. 站主批次
+	// 3. 站主批次：先用同一套推算，資料不夠再看最好的一次
+	const siteBest = bestTime(
+		(site?.items ?? [])
+			.filter((m) => sameCulture(m.cultureName, name))
+			.map((m) => ({ hours: m.incubationHours, set: m.set, acidity: m.acidity, tempC: m.incubationTempC, ambientTempC: m.ambientTempC })),
+		target,
+	);
+	if (hours == null && siteBest) {
+		hours = siteBest.hours;
+		fromNear = true;
+		basis.push(...siteBest.notes.map((text) => ({ source: 'site', text: `站主的紀錄：${text}` })));
+	}
 	const siteCulture = site?.cultures?.find((c) => sameCulture(c.cultureName, name));
 	if (siteCulture?.best?.incubationHours != null) {
 		const b = siteCulture.best;
 		const text = `站主做 ${siteCulture.cultureName} ${siteCulture.batchCount} 次，最好的一次是 ${b.incubationTempC ?? '—'}°C、${b.incubationHours} 小時 (凝乳 ${b.set}、酸度 ${b.acidity ?? '—'})`;
 		if (hours == null) {
 			hours = b.incubationHours;
+			usedAmbient = site.items?.find((m) => m.id === siteCulture.bestBatchId)?.ambientTempC ?? null;
 			basis.push({ source: 'site', text });
 		} else basis.push({ source: 'site', text: `參考：${text}` });
 	}
@@ -108,14 +142,15 @@ export function fermentAdvice(draft, ctx = {}) {
 
 	// 環境修正與提示
 	const tips = [];
-	const temp = KINDS[kind].needsTemp ? draft.incubationTempC ?? parent?.incubationTempC ?? null : null;
-	const ambient = draft.ambientTempC ?? null;
+	const { tempC: temp, ambientTempC: ambient } = target;
 	const thermo = kind === 'starter' || kind === 'passage';
 
 	if (thermo && temp != null) {
 		if (temp < 38) {
-			hours += 2;
-			basis.push({ source: 'env', text: `發酵溫度 ${temp}°C 低於 38°C，多 2 小時` });
+			if (!fromNear) {
+				hours += 2;
+				basis.push({ source: 'env', text: `發酵溫度 ${temp}°C 低於 38°C，多 2 小時` });
+			}
 			tips.push({ level: 'warn', text: '一般優格菌適合 40–43°C。溫度不夠容易凝不起來，建議用優格機或保溫箱。' });
 		} else if (temp > 45) {
 			tips.push({ level: 'warn', text: `${temp}°C 太高，菌可能被燙死，建議 40–43°C。` });
@@ -125,7 +160,7 @@ export function fermentAdvice(draft, ctx = {}) {
 
 	if (!KINDS[kind].needsTemp || kind === 'mother') {
 		// 室溫發酵：天冷慢、天熱快
-		if (ambient != null && (kind === 'kefir' || temp == null)) {
+		if (!fromNear && ambient != null && (kind === 'kefir' || temp == null)) {
 			if (ambient < 20) {
 				hours *= 1.3;
 				basis.push({ source: 'env', text: `室溫 ${ambient}°C 偏冷，時間拉長約 3 成` });
@@ -138,8 +173,12 @@ export function fermentAdvice(draft, ctx = {}) {
 	if (ambient != null && ambient >= 30) {
 		tips.push({ level: 'info', text: `室溫 ${ambient}°C，時間到馬上冷藏，放在外面會繼續變酸。` });
 	}
-	if (ambient != null && ambient < 18 && thermo) {
-		tips.push({ level: 'info', text: '天冷時冰牛奶先回溫，或接種前把牛奶加熱到 40°C 左右，比較快凝。' });
+	if (ambient != null && ambient <= COLD_ROOM_C && thermo) {
+		if (!fromNear && (usedAmbient == null || usedAmbient - ambient > NEAR_AMBIENT_C)) {
+			hours += 1;
+			basis.push({ source: 'env', text: `室溫 ${ambient}°C 偏冷，又沒有這麼冷的紀錄，先多 1 小時` });
+		}
+		tips.push({ level: 'info', text: '天冷時先把牛奶加熱到 40°C 左右再加菌，比較快凝。' });
 	}
 
 	const [lo, hi] = HOURS_LIMIT[kind];
@@ -160,7 +199,8 @@ export function fermentAdvice(draft, ctx = {}) {
 		}
 	}
 	const failed = (site?.items ?? []).filter((m) => m.failed && m.incubationHours != null);
-	if (thermo && failed.length && hours >= Math.min(...failed.map((m) => m.incubationHours)) - 1) {
+	// 已經用條件接近的紀錄推算時不提醒：那次失敗可能就是時間不夠
+	if (!fromNear && thermo && failed.length && hours >= Math.min(...failed.map((m) => m.incubationHours)) - 1) {
 		tips.push({ level: 'warn', text: `站主曾在 ${failed[0].incubationHours} 小時失敗過 (凝乳太差)，時間太長不一定比較好。` });
 	}
 	if (thermo && draft.ingredients !== undefined && !/奶粉/.test(draft.ingredients ?? '')) {
