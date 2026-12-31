@@ -35,7 +35,9 @@ export function parseSettings(raw) {
 	// 天氣城市：只收清單裡有的 id；空白＝不用天氣。
 	const cityId = WEATHER_CITIES.some((c) => c.id === data.cityId) ? data.cityId : null;
 	// 站主工具：打開後紀錄頁才有「發布到網站」。
-	return { snoozeHours, cityId, owner: data.owner === true };
+	// 常用菌粉的 id (favorites.mjs)；清單裡已經沒有的 id 留著，畫面上自然不會出現。
+	const favorites = Array.isArray(data.favorites) ? [...new Set(data.favorites.filter((id) => typeof id === 'string' && id))] : [];
+	return { snoozeHours, cityId, owner: data.owner === true, favorites };
 }
 
 /** 某類型的延後時數；沒有延後按鈕的類型回傳 null。 */

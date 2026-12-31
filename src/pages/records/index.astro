@@ -32,7 +32,10 @@ const siteJson = JSON.stringify(await batchesDocument()).replace(/</g, '\\u003c'
 <BaseLayout title="我的紀錄" description="記下自己做的每一杯優格：菌、溫度、時間、成品。資料存在你的手機，可備份到自己的 Google Drive。" noindex>
 	<section class="section">
 		<div class="wrap rec">
-			<h1 class="page-title">我的紀錄<span class="en-sub">My Batches</span></h1>
+			<div class="rec-head">
+				<h1 class="page-title">我的紀錄</h1>
+				<a class="rec-btn rec-btn--primary" id="rec-add" href="#new" hidden>＋ 新增</a>
+			</div>
 			{
 				!forApp && (
 					<p class="rec-banner">
@@ -56,12 +59,16 @@ const siteJson = JSON.stringify(await batchesDocument()).replace(/</g, '\\u003c'
 		advance,
 		applyEdit,
 		createRecord,
+		fermentProgress,
 		lineName,
 		localDate,
 		minutesLeft,
 		nextAction,
 		parentKindsFor,
 		recordOutcome,
+		shortDate,
+		shortLeft,
+		shortName,
 		sortForHome,
 		TEXTURE_TYPES,
 		suggestedHours,
@@ -72,6 +79,7 @@ const siteJson = JSON.stringify(await batchesDocument()).replace(/</g, '\\u003c'
 	import { syncReminder } from '../../lib/records/notify';
 	import { mountPhotos } from '../../lib/records/photos';
 	import { mountPublish } from '../../lib/records/publish-ui';
+	import { favoritesFirst, loadFavorites } from '../../lib/favorites.mjs';
 	import { loadSettings } from '../../lib/settings.mjs';
 	import { WEATHER_ATTRIBUTION, averageTemp, cityById } from '../../lib/weather.mjs';
 	import { getWeather } from '../../lib/weather-client';
@@ -86,6 +94,7 @@ const siteJson = JSON.stringify(await batchesDocument()).replace(/</g, '\\u003c'
 	}
 
 	const root = document.getElementById('rec-app')!;
+	const addButton = document.getElementById('rec-add')!; // 只有首頁顯示
 	const catalog: CatalogItem[] = JSON.parse(document.getElementById('rec-catalog')!.textContent || '[]');
 	const site = JSON.parse(document.getElementById('rec-site')!.textContent || 'null');
 	let records: Rec[] = [];
@@ -135,16 +144,6 @@ const siteJson = JSON.stringify(await batchesDocument()).replace(/</g, '\\u003c'
 		const text = a >= 60 ? `${Math.floor(a / 60)} 小時 ${a % 60} 分` : `${a} 分`;
 		return mins >= 0 ? `還有 ${text}` : `已超過 ${text}，去看看凝固`;
 	}
-	const scoreText = (r: Rec) =>
-		r.set == null && r.acidity == null && !r.textureType
-			? ''
-			: [
-					`凝乳 ${r.set ?? '—'}/酸度 ${r.acidity ?? '—'}`,
-					r.textureType ? TEXTURE_TYPES[r.textureType as keyof typeof TEXTURE_TYPES] : '',
-					recordOutcome(r) ?? '',
-				]
-					.filter(Boolean)
-					.join(' · ');
 
 	async function load() {
 		records = await recordStore.all();
@@ -170,18 +169,31 @@ const siteJson = JSON.stringify(await batchesDocument()).replace(/</g, '\\u003c'
 	}
 
 	// ---------- 首頁 ----------
-	function cardHtml(r: Rec) {
+	/** 進行中的一筆：菌名、剩餘時間、進度條、一個按鈕。其他資訊點進去看。 */
+	function cardHtml(r: Rec, sameName: boolean) {
 		const next = nextAction(r);
 		const left = minutesLeft(r);
-		const status =
-			left != null ? `<span class="rec-left${left < 0 ? ' is-over' : ''}">${fmtLeft(left)}</span>` : PHASES[r.phase as keyof typeof PHASES];
-		return `<li class="rec-card${r.hidden ? ' is-hidden' : ''}${r.phase === 'fermenting' ? ' is-fermenting' : ''}">
+		const progress = fermentProgress(r);
+		const status = left != null ? shortLeft(left) : PHASES[r.phase as keyof typeof PHASES];
+		return `<li class="rec-card${r.hidden ? ' is-hidden' : ''}">
 			<a class="rec-card__main" href="#r/${esc(r.id)}">
-				<strong>${esc(lineName(r))}</strong>
-				<span class="meta">${esc(KINDS[r.kind as keyof typeof KINDS].label)} · ${status}${r.hidden ? ' · 已隱藏' : ''}</span>
-				${scoreText(r) ? `<span class="meta">${scoreText(r)}</span>` : ''}
+				<strong>${esc(shortName(r))}${sameName ? ` <span class="meta">${shortDate(r)}</span>` : ''}</strong>
+				<span class="rec-left${left != null && left < 0 ? ' is-over' : ''}">${status}</span>
+				${progress != null ? `<span class="rec-bar"><span style="width:${progress}%"></span></span>` : ''}
 			</a>
-			${next ? `<button type="button" class="rec-btn rec-btn--primary" data-advance="${esc(r.id)}">${next.label}</button>` : ''}
+			${next ? `<button type="button" class="rec-btn${r.phase === 'planned' ? '' : ' rec-btn--line'}" data-advance="${esc(r.id)}">${next.label}</button>` : ''}
+		</li>`;
+	}
+
+	/** 完成的一筆：一行，菌名、日期、凝乳/酸度、OK 或 NG。 */
+	function rowHtml(r: Rec) {
+		const outcome = recordOutcome(r);
+		const scores = r.set == null && r.acidity == null ? '還沒評分' : `${r.set ?? '—'}/${r.acidity ?? '—'}`;
+		return `<li class="rec-row-item${r.hidden ? ' is-hidden' : ''}">
+			<a class="rec-card__main" href="#r/${esc(r.id)}">
+				<span class="rec-row-item__name">${esc(shortName(r))} <span class="meta">${shortDate(r)}</span></span>
+				<span class="rec-row-item__score">${scores}${outcome ? ` <span class="result-badge ${outcome === 'OK' ? 'is-ok' : 'is-ng'}">${outcome}</span>` : ''}</span>
+			</a>
 		</li>`;
 	}
 
@@ -191,21 +203,21 @@ const siteJson = JSON.stringify(await batchesDocument()).replace(/</g, '\\u003c'
 		const active = sorted.filter((r) => r.phase !== 'done');
 		const done = sorted.filter((r) => r.phase === 'done');
 		const hiddenCount = records.filter((r) => r.hidden).length;
+		const names = active.map(shortName);
+		addButton.hidden = false;
 		root.innerHTML = `
-			<p><a class="rec-btn rec-btn--primary" href="#new">＋ 新增紀錄</a></p>
 			${
 				records.length === 0
-					? `<p class="page-lead">還沒有紀錄。按「新增紀錄」，選發酵類型、填菌和溫度，就能開始計時。</p>`
+					? `<p class="page-lead">還沒有紀錄。按「＋ 新增」，選發酵類型、填菌和溫度，就能開始計時。</p>`
 					: ''
 			}
-			${active.length ? `<h2 class="rec-h2">進行中</h2><ul class="rec-list">${active.map(cardHtml).join('')}</ul>` : ''}
-			${done.length ? `<h2 class="rec-h2">全部紀錄</h2><ul class="rec-list">${done.map(cardHtml).join('')}</ul>` : ''}
+			${active.length ? `<ul class="rec-list" aria-label="進行中">${active.map((r) => cardHtml(r, names.filter((n) => n === shortName(r)).length > 1)).join('')}</ul>` : ''}
+			${done.length ? `<div class="rec-done-head"><h2 class="rec-h2">完成</h2><span class="meta">凝乳/酸度</span></div><ul class="rec-rows">${done.map(rowHtml).join('')}</ul>` : ''}
 			${
 				hiddenCount
 					? `<p><label class="rec-check"><input type="checkbox" id="rec-show-hidden" ${showHidden ? 'checked' : ''}/> 顯示已隱藏的 ${hiddenCount} 筆</label></p>`
 					: ''
-			}
-			<p class="meta">紀錄存在這支手機，移除 App 就會消失，請記得<a href="${import.meta.env.BASE_URL}settings/index.html#backup">備份到你的 Google Drive</a>。可以同時有很多筆在發酵，每筆各自提醒。<a href="${import.meta.env.BASE_URL}settings/index.html">提醒設定</a></p>`;
+			}`;
 		root.querySelector('#rec-show-hidden')?.addEventListener('change', (e) => {
 			showHidden = (e.target as HTMLInputElement).checked;
 			renderHome();
@@ -251,6 +263,7 @@ const siteJson = JSON.stringify(await batchesDocument()).replace(/</g, '\\u003c'
 						<input name="cultureName" ${kind === 'starter' ? 'list="rec-catalog-list"' : ''} autocomplete="off" required/>
 					</label>
 					<p class="meta" id="rec-suggest"></p>`;
+		const favorites = loadFavorites();
 		const ready = kind && !(kind === 'passage' && !parents);
 		root.innerHTML = `
 			<p><a href="#">← 回我的紀錄</a></p>
@@ -279,7 +292,7 @@ const siteJson = JSON.stringify(await batchesDocument()).replace(/</g, '\\u003c'
 						: ''
 				}
 			</form>
-			${kind === 'starter' ? `<datalist id="rec-catalog-list">${catalog.map((c) => `<option value="${esc(c.name)}">${c.type === 'powder' ? '菌粉' : '市售優格'}</option>`).join('')}</datalist>` : ''}`;
+			${kind === 'starter' ? `<datalist id="rec-catalog-list">${favoritesFirst(catalog, favorites).map((c) => `<option value="${esc(c.name)}">${favorites.includes(c.id) ? '★ 常用' : c.type === 'powder' ? '菌粉' : '市售優格'}</option>`).join('')}</datalist>` : ''}`;
 
 		const form = root.querySelector<HTMLFormElement>('#rec-new')!;
 		form.querySelectorAll<HTMLInputElement>('input[name=kind]').forEach((el) =>
@@ -512,6 +525,7 @@ const siteJson = JSON.stringify(await batchesDocument()).replace(/</g, '\\u003c'
 	async function route() {
 		await load();
 		const hash = location.hash.slice(1);
+		addButton.hidden = true;
 		if (hash.startsWith('r/')) renderDetail(hash.slice(2));
 		else if (hash.startsWith('new/')) {
 			// 從某一批「再傳一代」：直接帶出對應類型並選好上一代
@@ -575,12 +589,20 @@ const siteJson = JSON.stringify(await batchesDocument()).replace(/</g, '\\u003c'
 	.rec-h2, .rec-title { font-size: 1.2rem; margin: 1.5rem 0 0.6rem; }
 	.rec-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
 	.rec-card { display: flex; gap: 0.75rem; align-items: center; border: 1px solid var(--line); background: var(--surface); padding: 0.7rem 0.8rem; }
-	/* 發酵中：重點色外框 */
-	.rec-card.is-fermenting { border-color: var(--signal); }
-	.rec-card.is-hidden { opacity: 0.6; }
+	.rec .is-hidden { opacity: 0.6; }
+	.rec-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
+	.rec-head .page-title { margin: 0; }
+	.rec-bar { display: block; height: 4px; margin-top: 0.3rem; background: var(--soft); }
+	.rec-bar span { display: block; height: 100%; background: var(--signal); }
+	.rec-done-head { display: flex; justify-content: space-between; align-items: baseline; }
+	.rec-rows { list-style: none; margin: 0; padding: 0; }
+	.rec-row-item { border-top: 1px solid var(--line); }
+	.rec-row-item .rec-card__main { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.75rem 0; }
+	.rec-row-item__name { min-width: 0; overflow-wrap: anywhere; }
+	.rec-row-item__score { flex: none; font-family: var(--font-mono); font-size: 0.95rem; }
 	.rec-card__main { flex: 1; min-width: 0; display: grid; gap: 0.2rem; color: var(--ink); text-decoration: none; }
 	.rec-card__main strong { overflow-wrap: anywhere; }
-	.rec-left { font-family: var(--font-mono); color: var(--ink); font-weight: 500; }
+	.rec-left { font-family: var(--font-mono); color: var(--ink-muted); font-size: 0.95rem; }
 	.rec-left.is-over { color: var(--signal); }
 	.rec-btn {
 		display: inline-block; border: 1px solid var(--rule); background: var(--surface); color: var(--ink);
@@ -588,6 +610,8 @@ const siteJson = JSON.stringify(await batchesDocument()).replace(/</g, '\\u003c'
 		min-height: 2.75rem; white-space: nowrap;
 	}
 	.rec-btn--primary { background: var(--signal); border-color: var(--signal); color: var(--on-signal); font-weight: 500; }
+	.rec-btn--line { border-color: var(--signal); color: var(--signal); }
+	.rec-btn[hidden] { display: none; }
 	.rec-btn:focus-visible, .rec-kind:focus-within { outline: 2px solid var(--signal); outline-offset: 2px; }
 	.rec-form { display: grid; gap: 1rem; margin-top: 1rem; }
 	.rec-form fieldset { border: 1px solid var(--line); background: var(--surface); padding: 0.8rem; margin: 0; display: grid; gap: 0.8rem; min-width: 0; }
