@@ -144,6 +144,18 @@ test('我的紀錄首頁：只有菌名、剩餘時間、進度、一個按鈕�
 	await expect(over.locator('strong')).toHaveText('優比特 500億');
 	await expect(over.locator('.rec-left')).toHaveText(/^超過 10h1[456]m$/);
 	await expect(over.locator('.rec-bar span')).toHaveAttribute('style', 'width:100%');
+	// 開始時間和剩餘時間同一行：窄手機上也不換行、不擠到按鈕
+	await expect(over.locator('.rec-start')).toHaveText(/^(昨天 )?\d\d:\d\d 起$/);
+	await expect(cards.filter({ hasText: 'Test' }).locator('.rec-start')).toHaveCount(0);
+	const viewport = page.viewportSize();
+	await page.setViewportSize({ width: 360, height: 740 });
+	const fit = await over.evaluate((el) => {
+		const box = (s) => el.querySelector(s).getBoundingClientRect();
+		return { inside: box('.rec-start').right <= box('.rec-status').right + 0.5, gap: box('.rec-start').left - box('.rec-left').right };
+	});
+	expect(fit.inside).toBe(true);
+	expect(fit.gap).toBeGreaterThan(2);
+	await page.setViewportSize(viewport);
 	const half = cards.filter({ hasText: '川秀' });
 	await expect(half.locator('strong')).toHaveText('川秀 60菌*2');
 	await expect(half.locator('.rec-bar span')).toHaveAttribute('style', 'width:50%');

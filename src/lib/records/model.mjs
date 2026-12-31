@@ -221,6 +221,16 @@ export function shortLeft(minutes) {
 	return `${minutes >= 0 ? '還有' : '超過'} ${time}`;
 }
 
+/** 清單用的開始時間：今天 `15:57 起`、昨天 `昨天 23:30 起`、更早 `12/28 23:30 起`；還沒開始回傳空字串。 */
+export function shortStart(record, now = new Date()) {
+	if (!record.fermentStartAt) return '';
+	const at = new Date(record.fermentStartAt);
+	const time = `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`;
+	const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+	const day = at.toDateString() === now.toDateString() ? '' : at.toDateString() === yesterday.toDateString() ? '昨天 ' : `${at.getMonth() + 1}/${at.getDate()} `;
+	return `${day}${time} 起`;
+}
+
 /** 發酵進度 0–100 (超過時間就是 100)；不在發酵中回傳 null。 */
 export function fermentProgress(record, now = new Date()) {
 	const left = minutesLeft(record, now);

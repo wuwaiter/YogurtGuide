@@ -69,6 +69,7 @@ const siteJson = JSON.stringify(await batchesDocument()).replace(/</g, '\\u003c'
 		shortDate,
 		shortLeft,
 		shortName,
+		shortStart,
 		sortForHome,
 		TEXTURE_TYPES,
 		suggestedHours,
@@ -169,16 +170,17 @@ const siteJson = JSON.stringify(await batchesDocument()).replace(/</g, '\\u003c'
 	}
 
 	// ---------- 首頁 ----------
-	/** 進行中的一筆：菌名、剩餘時間、進度條、一個按鈕。其他資訊點進去看。 */
+	/** 進行中的一筆：菌名、剩餘時間、開始時間、進度條、一個按鈕。其他資訊點進去看。 */
 	function cardHtml(r: Rec, sameName: boolean) {
 		const next = nextAction(r);
 		const left = minutesLeft(r);
 		const progress = fermentProgress(r);
+		const start = shortStart(r);
 		const status = left != null ? shortLeft(left) : PHASES[r.phase as keyof typeof PHASES];
 		return `<li class="rec-card${r.hidden ? ' is-hidden' : ''}">
 			<a class="rec-card__main" href="#r/${esc(r.id)}">
 				<strong>${esc(shortName(r))}${sameName ? ` <span class="meta">${shortDate(r)}</span>` : ''}</strong>
-				<span class="rec-left${left != null && left < 0 ? ' is-over' : ''}">${status}</span>
+				<span class="rec-status"><span class="rec-left${left != null && left < 0 ? ' is-over' : ''}">${status}</span>${start ? `<span class="rec-start">${start}</span>` : ''}</span>
 				${progress != null ? `<span class="rec-bar"><span style="width:${progress}%"></span></span>` : ''}
 			</a>
 			${next ? `<button type="button" class="rec-btn${r.phase === 'planned' ? '' : ' rec-btn--line'}" data-advance="${esc(r.id)}">${next.label}</button>` : ''}
@@ -603,6 +605,9 @@ const siteJson = JSON.stringify(await batchesDocument()).replace(/</g, '\\u003c'
 	.rec-card__main { flex: 1; min-width: 0; display: grid; gap: 0.2rem; color: var(--ink); text-decoration: none; }
 	.rec-card__main strong { overflow-wrap: anywhere; }
 	.rec-left { font-family: var(--font-mono); color: var(--ink-muted); font-size: 0.95rem; }
+	/* 開始時間和剩餘時間同一行，卡片不變高 */
+	.rec-status { display: flex; justify-content: space-between; align-items: baseline; gap: 0.35rem; white-space: nowrap; }
+	.rec-start { font-size: 0.8rem; color: var(--ink-muted); }
 	.rec-left.is-over { color: var(--signal); }
 	.rec-btn {
 		display: inline-block; border: 1px solid var(--rule); background: var(--surface); color: var(--ink);

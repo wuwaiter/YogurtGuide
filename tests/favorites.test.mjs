@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { favoritesFirst, loadFavorites, mergeFavorites, toggleFavorite } from '../src/lib/favorites.mjs';
-import { fermentProgress, shortDate, shortLeft, shortName } from '../src/lib/records/model.mjs';
+import { fermentProgress, shortDate, shortLeft, shortName, shortStart } from '../src/lib/records/model.mjs';
 import { loadSettings, parseSettings, saveSettings } from '../src/lib/settings.mjs';
 
 test('常用菌粉：加入、拿掉，不動到其他設定；壞資料忽略', () => {
@@ -35,4 +35,13 @@ test('首頁短寫法：名稱、日期、剩餘時間、進度', () => {
 	assert.equal(fermentProgress(r, new Date('2026-12-30T04:00:00Z')), 50);
 	assert.equal(fermentProgress(r, new Date('2026-12-30T20:00:00Z')), 100);
 	assert.equal(fermentProgress({ ...r, phase: 'chilling' }), null);
+});
+
+test('首頁開始時間：今天只寫時間，昨天寫昨天，更早寫日期，還沒開始不寫', () => {
+	const now = new Date(2027, 0, 1, 10, 0);
+	const at = (...a) => shortStart({ fermentStartAt: new Date(...a).toISOString() }, now);
+	assert.equal(at(2027, 0, 1, 8, 5), '08:05 起');
+	assert.equal(at(2026, 11, 31, 23, 30), '昨天 23:30 起');
+	assert.equal(at(2026, 11, 30, 23, 30), '12/30 23:30 起');
+	assert.equal(shortStart({ fermentStartAt: null }, now), '');
 });
