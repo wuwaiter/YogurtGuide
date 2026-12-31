@@ -85,6 +85,10 @@ function specLines(data: (typeof powders)[number]['data']) {
 		<div class="wrap">
 			<h1 class="page-title">菌粉<span class="en-sub">Starter Powders</span></h1>
 			<p class="page-lead">十一個品牌、這次搜得到的發酵菌粉。價格只寫金額、幣別、單位和日期。</p>
+			<section id="fav" class="record-block" hidden>
+				<h2 class="record-block__title">★ 常用</h2>
+				<ul id="fav-list" class="fav-list"></ul>
+			</section>
 			<ul class="powder-jump">
 				{
 					groups.map((group) => (
@@ -105,9 +109,12 @@ function specLines(data: (typeof powders)[number]['data']) {
 						{
 							group.items.map(({ id, data }) => (
 								<article class="market-card" id={id}>
-									<h3 class="market-card__title">
-										{data.brand} {data.productName}
-									</h3>
+									<div class="powder-head">
+										<h3 class="market-card__title">
+											{data.brand} {data.productName}
+										</h3>
+										<button type="button" class="fav-btn" data-fav={id} aria-pressed="false" aria-label={`把${data.brand} ${data.productName}設為常用`}>☆</button>
+									</div>
 									{group.slug === 'other' && brandNote[data.brandSlug] && (
 										<p class="meta">{brandNote[data.brandSlug]}</p>
 									)}
@@ -150,3 +157,58 @@ function specLines(data: (typeof powders)[number]['data']) {
 	</section>
 </BaseLayout>
 
+<script>
+	import { loadFavorites, toggleFavorite } from '../../lib/favorites.mjs';
+
+	const section = document.getElementById('fav')!;
+	const list = document.getElementById('fav-list')!;
+	const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-fav]')];
+
+	/** 頁首的常用清單 (連到下面那張卡片)與每款的星星。 */
+	function render(favorites: string[]) {
+		for (const b of buttons) {
+			const on = favorites.includes(b.dataset.fav!);
+			b.textContent = on ? '★' : '☆';
+			b.setAttribute('aria-pressed', String(on));
+		}
+		const items = favorites.flatMap((id) => {
+			const card = document.getElementById(id);
+			if (!card) return [];
+			const li = document.createElement('li');
+			const a = document.createElement('a');
+			a.href = `#${id}`;
+			a.textContent = card.querySelector('h3')!.textContent!.trim();
+			li.append(a);
+			return [li];
+		});
+		list.replaceChildren(...items);
+		section.hidden = items.length === 0;
+	}
+	for (const b of buttons) {
+		b.addEventListener('click', () => {
+			const top = b.getBoundingClientRect().top;
+			try {
+				render(toggleFavorite(b.dataset.fav!));
+			} catch {
+				b.title = '沒有存到，瀏覽器不允許儲存';
+				return;
+			}
+			// 上面的清單變長變短時，手指下的這一款不要跳走
+			window.scrollBy({ top: b.getBoundingClientRect().top - top, behavior: 'instant' });
+		});
+	}
+	render(loadFavorites());
+</script>
+
+<style is:global>
+	.powder-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; }
+	.fav-btn {
+		flex: none; width: 2.75rem; height: 2.75rem; margin-top: -0.6rem; padding: 0; border: 0; background: transparent;
+		color: var(--ink-muted); font-size: 1.5rem; line-height: 1; cursor: pointer;
+	}
+	.fav-btn[aria-pressed='true'] { color: var(--signal); }
+	.fav-btn:focus-visible { outline: 2px solid var(--signal); }
+	.fav-list { list-style: none; margin: 0; padding: 0; }
+	.fav-list a { display: block; padding: 0.6rem 0; border-top: 1px solid var(--line); text-decoration: none; }
+	.market-card { scroll-margin-top: 6rem; }
+</style>

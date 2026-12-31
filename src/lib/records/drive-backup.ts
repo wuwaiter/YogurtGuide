@@ -1,5 +1,6 @@
 // 把備份規則 (backup.mjs)接上真的 Drive、原生 Google 授權與手機裡的資料。只在 App 有作用。
 import { Capacitor, registerPlugin } from '@capacitor/core';
+import { mergeFavorites } from '../favorites.mjs';
 import { SETTINGS_KEY, loadSettings, parseSettings, saveSettings } from '../settings.mjs';
 import { runBackup, runRestore } from './backup.mjs';
 import { createDrive } from './drive.mjs';
@@ -57,9 +58,14 @@ const local = {
 	savePhoto: async (id: string, blob: Blob) => recordStore.putPhoto(id, await blobToBase64(blob)),
 	saveRecord: (r: StoredRecord) => recordStore.put(r),
 	settings: () => loadSettings(),
-	// 這支手機已經設定過就不動，只補剛重裝的情況。
+	// 這支手機已經設定過就不動，只補剛重裝的情況；常用菌粉例外，補上備份裡多的。
 	restoreSettings: (s: unknown) => {
-		if (!localStorage.getItem(SETTINGS_KEY)) saveSettings(parseSettings(JSON.stringify(s)));
+		const backup = parseSettings(JSON.stringify(s));
+		if (!localStorage.getItem(SETTINGS_KEY)) saveSettings(backup);
+		else {
+			const current = loadSettings();
+			saveSettings({ ...current, favorites: mergeFavorites(current.favorites, backup.favorites) });
+		}
 	},
 };
 

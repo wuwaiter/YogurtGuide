@@ -141,6 +141,7 @@ const json = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c');
 <script>
 	import { DEVICES, costPer100, devicesFor, tonightPlan } from '../../lib/tonight.mjs';
 
+	import { loadFavorites } from '../../lib/favorites.mjs';
 	import { loadSettings, saveSettings } from '../../lib/settings.mjs';
 	import { averageTemp, cityById } from '../../lib/weather.mjs';
 	import { getWeather } from '../../lib/weather-client';
@@ -264,6 +265,18 @@ const json = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c');
 		ambientField.value = '';
 		fillAmbient();
 	});
+
+	// 常用菌粉移到清單最上面，預設選第一個
+	const select = field(form, 'powder') as unknown as HTMLSelectElement;
+	const favorites = loadFavorites().flatMap((id) => [...select.options].find((o) => o.value === id) ?? []);
+	if (favorites.length) {
+		const group = document.createElement('optgroup');
+		group.label = '★ 常用';
+		group.append(...favorites);
+		select.prepend(group);
+		select.value = favorites[0].value;
+		for (const g of select.querySelectorAll('optgroup')) if (!g.children.length) g.remove();
+	}
 
 	onPowder();
 	render();

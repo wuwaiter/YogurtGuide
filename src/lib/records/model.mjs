@@ -136,6 +136,17 @@ export function lineName(record) {
 	return `${record.cultureName}*${record.generation} (${y}/${m}/${d})`;
 }
 
+/** 清單用的短名稱：第 0 代只寫菌名，傳代才加 `*代數`。 */
+export function shortName(record) {
+	return record.generation > 0 ? `${record.cultureName}*${record.generation}` : record.cultureName;
+}
+
+/** 清單用的短日期 (月/日)。 */
+export function shortDate(record) {
+	const [, m, d] = record.startedOn.split('-').map(Number);
+	return `${m}/${d}`;
+}
+
 /** 下一步按鈕。 */
 export function nextAction(record) {
 	if (record.phase === 'planned') return { phase: 'fermenting', label: '開始發酵' };
@@ -201,6 +212,21 @@ export function minutesLeft(record, now = new Date()) {
 	if (record.phase !== 'fermenting' || !record.fermentStartAt || record.plannedHours == null) return null;
 	const end = Date.parse(record.fermentStartAt) + record.plannedHours * 3_600_000;
 	return Math.round((end - now.getTime()) / 60_000);
+}
+
+/** 剩餘時間的短寫法：`還有 3h20m`、`超過 10h14m`。 */
+export function shortLeft(minutes) {
+	const a = Math.abs(minutes);
+	const time = a >= 60 ? `${Math.floor(a / 60)}h${a % 60 ? `${a % 60}m` : ''}` : `${a}m`;
+	return `${minutes >= 0 ? '還有' : '超過'} ${time}`;
+}
+
+/** 發酵進度 0–100 (超過時間就是 100)；不在發酵中回傳 null。 */
+export function fermentProgress(record, now = new Date()) {
+	const left = minutesLeft(record, now);
+	if (left == null) return null;
+	const total = record.plannedHours * 60;
+	return total > 0 ? Math.min(100, Math.max(0, Math.round(((total - left) / total) * 100))) : 100;
 }
 
 /** 首頁排序：進行中 (發酵中 > 冷藏中 > 還沒開始)置頂，其餘依日期新到舊。 */
